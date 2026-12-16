@@ -39,7 +39,6 @@
         }
     </script>
     <style>
-        /* Custom Scrollbar */
         ::-webkit-scrollbar {
             width: 8px;
             height: 8px;
@@ -55,7 +54,6 @@
             background: #94a3b8;
         }
         
-        /* Print Styles untuk Pengumuman / Sertifikat */
         @media print {
             body * {
                 visibility: hidden;
@@ -83,7 +81,7 @@
     <!-- Toast Notification Container -->
     <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
 
-    <!-- Custom Modal Dialog (Menggantikan alert/confirm) -->
+    <!-- Custom Modal Dialog -->
     <div id="customModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-navy-950/75 backdrop-blur-sm p-4 transition-opacity">
         <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100 transform transition-all scale-100">
             <div class="flex items-center gap-3 mb-3">
@@ -114,13 +112,11 @@
             </div>
 
             <div class="flex items-center gap-2 sm:gap-3">
-                <!-- Status Koneksi Cloud -->
                 <div id="cloudStatus" class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-navy-800 border border-slate-700 text-xs text-slate-300">
                     <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse" id="cloudDot"></span>
                     <span id="cloudText" class="hidden sm:inline">Menghubungkan...</span>
                 </div>
 
-                <!-- Tombol Navigasi Mode -->
                 <button id="navStudentBtn" onclick="switchView('login')" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium bg-gold-500 text-navy-950 font-semibold shadow transition">
                     Mode Siswa
                 </button>
@@ -140,7 +136,6 @@
         <!-- ========================================================= -->
         <section id="viewLogin" class="max-w-md mx-auto my-4 sm:my-10">
             <div class="bg-white rounded-3xl shadow-xl border border-slate-200/80 overflow-hidden">
-                <!-- Banner Emas & Navy -->
                 <div class="bg-gradient-to-br from-navy-900 via-navy-800 to-navy-950 p-7 text-center relative overflow-hidden">
                     <div class="absolute -top-10 -right-10 w-32 h-32 rounded-full bg-gold-500/10 blur-xl"></div>
                     <div class="absolute -bottom-10 -left-10 w-32 h-32 rounded-full bg-gold-400/10 blur-xl"></div>
@@ -153,7 +148,6 @@
                 </div>
 
                 <div class="p-6 sm:p-8">
-                    <!-- Status Voting Banner -->
                     <div id="votingClosedBanner" class="hidden mb-5 p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-sm flex items-start gap-3">
                         <i data-lucide="lock" class="w-5 h-5 text-rose-600 shrink-0 mt-0.5"></i>
                         <div>
@@ -182,7 +176,6 @@
                         </button>
                     </form>
 
-                    <!-- Info Aturan Singkat -->
                     <div class="mt-6 pt-5 border-t border-slate-100 space-y-2.5 text-xs text-slate-600">
                         <div class="flex items-center gap-2">
                             <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600 shrink-0"></i>
@@ -201,7 +194,6 @@
         <!-- VIEW 2: FORMULIR VOTING SISWA (56 KATEGORI)               -->
         <!-- ========================================================= -->
         <section id="viewVoting" class="hidden space-y-6 pb-24">
-            <!-- Sticky Progress & Filter Bar -->
             <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-md border border-slate-200 sticky top-20 z-20">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
                     <div>
@@ -216,11 +208,51 @@
 
                     <div class="flex items-center gap-3">
                         <div class="text-right">
-                        <div class="text-xs text-slate-500">Progres Pilihan</div>
-                        <div class="text-sm sm:text-base font-bold text-navy-900"><span id="progressCount">0</span> / 56 Kategori Terisi</div>
+                            <div class="text-xs text-slate-500">Progres Pilihan</div>
+                            <div class="text-sm sm:text-base font-bold text-navy-900"><span id="progressCount">0</span> / 56 Kategori Terisi</div>
+                        </div>
+                        <button onclick="logoutStudent()" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 transition" title="Keluar / Ganti PIN">
+                            <i data-lucide="log-out" class="w-4 h-4"></i>
+                        </button>
                     </div>
-                    <button onclick="logoutStudent()" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 transition" title="Keluar / Ganti PIN">
-                        <i data-lucide="log-out" class="w-4 h-4"></i>
+                </div>
+
+                <!-- Progress Bar -->
+                <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden mb-3">
+                    <div id="progressBarFill" class="h-full bg-gradient-to-r from-gold-500 to-emerald-500 transition-all duration-300" style="width: 0%"></div>
+                </div>
+
+                <!-- Filter & Search -->
+                <div class="flex flex-col sm:flex-row gap-2">
+                    <div class="relative flex-1">
+                        <input type="text" id="categorySearchInput" oninput="filterCategories()" placeholder="Cari nama kategori..."
+                            class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm outline-none focus:border-gold-500">
+                    </div>
+                    <select id="groupFilterSelect" onchange="filterCategories()" class="px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm font-medium text-slate-700 outline-none focus:border-gold-500">
+                        <option value="all">Semua Grup (56 Kategori)</option>
+                        <option value="unfilled">Belum Diisi Saja</option>
+                        <option value="1">1. Akademik & Kecerdasan</option>
+                        <option value="2">2. Sikap & Karakter</option>
+                        <option value="3">3. Sosial & Kepemimpinan</option>
+                        <option value="4">4. Kebersihan & Gaya</option>
+                        <option value="5">5. Bakat & Fun Awards</option>
+                    </select>
+                </div>
+                <p id="selfVoteRuleText" class="text-[11px] text-slate-500 mt-2"></p>
+            </div>
+
+            <!-- Daftar 56 Kategori -->
+            <div id="categoriesContainer" class="space-y-8"></div>
+
+            <!-- Sticky Bottom Submit Bar -->
+            <div class="fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur-md border-t border-slate-200 p-4 z-30 shadow-lg">
+                <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
+                    <p id="submitHintText" class="text-xs sm:text-sm text-slate-600 text-center sm:text-left">
+                        Isi seluruh 56 kategori dengan nama berbeda sebelum mengirim.
+                    </p>
+                    <button id="btnSubmitFinalVote" onclick="confirmSubmitVote()" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-gradient-to-r from-emerald-600 to-emerald-700 hover:from-emerald-700 hover:to-emerald-800 text-white font-bold text-sm shadow-lg transition flex items-center justify-center gap-2">
+                        <i data-lucide="send" class="w-4 h-4"></i>
+                        <span>Kirim Suara Final</span>
                     </button>
                 </div>
             </div>
@@ -251,7 +283,6 @@
         <!-- VIEW 4: DASHBOARD PANITIA / ADMIN                         -->
         <!-- ========================================================= -->
         <section id="viewAdmin" class="hidden space-y-6">
-            <!-- Admin Header Card -->
             <div class="bg-gradient-to-r from-navy-900 to-navy-800 rounded-3xl p-6 text-white shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div>
                     <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gold-500/20 text-gold-300 text-xs font-semibold mb-2">
@@ -261,7 +292,6 @@
                     <p class="text-slate-300 text-xs sm:text-sm mt-1">Kelola daftar 56 siswa, PIN token, pantau partisipasi, dan hitung pemenang unik otomatis.</p>
                 </div>
 
-                <!-- Statistik Singkat -->
                 <div class="grid grid-cols-3 gap-2 sm:gap-3 bg-navy-950/50 p-3 rounded-2xl border border-white/10">
                     <div class="text-center px-2">
                         <div class="text-lg sm:text-2xl font-bold text-gold-400" id="statTotalStudents">0</div>
@@ -278,7 +308,6 @@
                 </div>
             </div>
 
-            <!-- Admin Tabs Navigation -->
             <div class="flex overflow-x-auto gap-2 pb-1 no-print">
                 <button onclick="switchAdminTab('students')" id="tabBtnStudents" class="admin-tab-btn px-4 py-2.5 rounded-xl text-sm font-bold bg-navy-900 text-gold-300 shadow flex items-center gap-2 shrink-0">
                     <i data-lucide="users" class="w-4 h-4"></i> 1. Daftar Siswa & PIN
@@ -293,7 +322,6 @@
 
             <!-- TAB 1: DAFTAR SISWA & PIN TOKEN -->
             <div id="adminTabStudents" class="space-y-4">
-                <!-- Input Massal 56 Siswa -->
                 <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3 no-print">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                         <div>
@@ -316,7 +344,6 @@
                     </div>
                 </div>
 
-                <!-- Tabel Daftar Siswa & PIN -->
                 <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4 no-print">
                     <div>
                         <h3 class="font-bold text-slate-900 text-base">Daftar Token & Status Partisipasi Siswa</h3>
@@ -351,9 +378,7 @@
                                     <th class="py-3 px-4 text-right">Bagikan ke Siswa</th>
                                 </tr>
                             </thead>
-                            <tbody id="adminStudentsTableBody" class="divide-y divide-slate-100 text-sm">
-                                <!-- Diisi oleh JS -->
-                            </tbody>
+                            <tbody id="adminStudentsTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
                         </table>
                     </div>
                 </div>
@@ -378,7 +403,6 @@
                     </div>
                 </div>
 
-                <!-- Area Tabel Pemenang (Juga menjadi area cetak) -->
                 <div id="printArea" class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
                     <div class="p-6 border-b border-slate-200 bg-gradient-to-r from-amber-50/70 to-white">
                         <h2 class="font-serif text-xl sm:text-2xl font-bold text-navy-900">Daftar Pemenang Malam Apresiasi Siswa Kelas 6</h2>
@@ -396,27 +420,22 @@
                                     <th class="py-3.5 px-4 font-bold text-center">Perolehan Suara</th>
                                 </tr>
                             </thead>
-                            <tbody id="winnersTableBody" class="divide-y divide-slate-100 text-sm">
-                                <!-- Diisi oleh JS -->
-                            </tbody>
+                            <tbody id="winnersTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
                         </table>
                     </div>
                 </div>
             </div>
 
-            <!-- Area Tersembunyi Khusus Cetak Kupon PIN Siswa -->
             <div id="printCouponsArea" class="hidden"></div>
 
             <!-- TAB 3: PENGATURAN & RESET -->
             <div id="adminTabSettings" class="hidden max-w-2xl space-y-6">
-                <!-- Kontrol Sesi & Keamanan -->
                 <div class="space-y-6">
                     <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-5">
                         <h3 class="font-bold text-slate-900 text-base flex items-center gap-2">
                             <i data-lucide="sliders" class="w-5 h-5 text-gold-600"></i> Kontrol Sesi & Aturan Voting
                         </h3>
 
-                        <!-- Toggle Buka/Tutup Voting -->
                         <div class="flex items-center justify-between p-4 rounded-xl bg-slate-50 border border-slate-200">
                             <div>
                                 <div class="font-bold text-sm text-slate-900">Status Sesi Voting</div>
@@ -428,7 +447,6 @@
                             </label>
                         </div>
 
-                        <!-- Toggle Boleh Pilih Diri Sendiri -->
                         <div class="flex items-center justify-between p-4 rounded-xl bg-slate-50 border border-slate-200">
                             <div>
                                 <div class="font-bold text-sm text-slate-900">Cegah Memilih Diri Sendiri</div>
@@ -440,7 +458,6 @@
                             </label>
                         </div>
 
-                        <!-- Ganti Password Admin -->
                         <div class="pt-3 border-t border-slate-100">
                             <label class="block text-xs font-bold text-slate-700 mb-1.5">Password Dashboard Panitia</label>
                             <div class="flex gap-2">
@@ -454,7 +471,6 @@
                         </div>
                     </div>
 
-                    <!-- Danger Zone: Reset Data -->
                     <div class="bg-rose-50/70 rounded-2xl p-6 border border-rose-200 space-y-3">
                         <h4 class="font-bold text-rose-900 text-sm flex items-center gap-2">
                             <i data-lucide="alert-triangle" class="w-4 h-4 text-rose-600"></i> Zona Reset Data
@@ -512,7 +528,6 @@
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
         import { getFirestore, doc, setDoc, getDoc, updateDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
-        // Konfigurasi Firebase Web App (seruseruan-7461e)
         const firebaseConfig = {
             apiKey: "AIzaSyBDFzMf8M3eOzbxrSzi8blj-uSMQQSLNnY",
             authDomain: "seruseruan-7461e.firebaseapp.com",
@@ -523,9 +538,7 @@
             measurementId: "G-CLWQN19ZWJ"
         };
 
-        // 1. DEFINISI 56 KATEGORI SESUAI DAFTAR PENGGUNA
         const CATEGORIES_DATA = [
-            // Grup 1: Kategori Akademik & Kecerdasan (12 kategori)
             { id: "cat_01", group: 1, groupName: "Akademik & Kecerdasan", title: "Siswa Paling Cerdas", desc: "Nilai akademis tertinggi secara keseluruhan" },
             { id: "cat_02", group: 1, groupName: "Akademik & Kecerdasan", title: "Siswa Paling Rajin", desc: "Tidak pernah absen dan selalu mengerjakan tugas tepat waktu" },
             { id: "cat_03", group: 1, groupName: "Akademik & Kecerdasan", title: "Siswa Paling Teliti", desc: "Pekerjaan selalu rapi dan minim kesalahan" },
@@ -539,7 +552,6 @@
             { id: "cat_11", group: 1, groupName: "Akademik & Kecerdasan", title: "Siswa Paling Berwawasan Luas", desc: "Tahu banyak informasi umum di luar pelajaran" },
             { id: "cat_12", group: 1, groupName: "Akademik & Kecerdasan", title: "Siswa dengan Peningkatan Nilai Terbaik", desc: "Most Improved Student" },
 
-            // Grup 2: Kategori Sikap, Karakter & Kepribadian (14 kategori)
             { id: "cat_13", group: 2, groupName: "Sikap, Karakter & Kepribadian", title: "Siswa Paling Disiplin", desc: "Selalu datang tepat waktu dan mematuhi tata tertib" },
             { id: "cat_14", group: 2, groupName: "Sikap, Karakter & Kepribadian", title: "Siswa Paling Sopan & Santun", desc: "Tutur kata dan perilaku paling hormat kepada guru dan teman" },
             { id: "cat_15", group: 2, groupName: "Sikap, Karakter & Kepribadian", title: "Siswa Paling Jujur", desc: "Selalu berkata dan bertindak apa adanya" },
@@ -555,7 +567,6 @@
             { id: "cat_25", group: 2, groupName: "Sikap, Karakter & Kepribadian", title: "Siswa Paling Religius / Taat Beribadah", desc: "Paling rajin beribadah dan mengajak kebaikan" },
             { id: "cat_26", group: 2, groupName: "Sikap, Karakter & Kepribadian", title: "Siswa Paling Optimis", desc: "Selalu berpikir positif dalam situasi sulit" },
 
-            // Grup 3: Kategori Sosial, Kepemimpinan & Kerja Sama (12 kategori)
             { id: "cat_27", group: 3, groupName: "Sosial, Kepemimpinan & Kerja Sama", title: "Pemimpin Terbaik", desc: "Mampu mengayomi dan mengarahkan teman-temannya" },
             { id: "cat_28", group: 3, groupName: "Sosial, Kepemimpinan & Kerja Sama", title: "Siswa Paling Peduli Teman", desc: "Selalu siap membantu teman yang tertinggal pelajaran" },
             { id: "cat_29", group: 3, groupName: "Sosial, Kepemimpinan & Kerja Sama", title: "Siswa Paling Ramah", desc: "Menyapa dan berteman dengan siapa saja tanpa membeda-bedakan" },
@@ -569,7 +580,6 @@
             { id: "cat_37", group: 3, groupName: "Sosial, Kepemimpinan & Kerja Sama", title: "Siswa Paling Loyal", desc: "Setia kawan dalam kondisi apa pun" },
             { id: "cat_38", group: 3, groupName: "Sosial, Kepemimpinan & Kerja Sama", title: "Siswa Paling Bisa Diandalkan", desc: "Selalu siap turun tangan saat kelas butuh bantuan" },
 
-            // Grup 4: Kategori Kebersihan, Kerapian & Gaya (8 kategori)
             { id: "cat_39", group: 4, groupName: "Kebersihan, Kerapian & Gaya", title: "Siswa Paling Rapi Berpakaian", desc: "Seragam dan atribut selalu lengkap dan rapi" },
             { id: "cat_40", group: 4, groupName: "Kebersihan, Kerapian & Gaya", title: "Siswa Paling Bersih & Wangi", desc: "Selalu menjaga kebersihan diri" },
             { id: "cat_41", group: 4, groupName: "Kebersihan, Kerapian & Gaya", title: "Siswa Paling Peduli Lingkungan", desc: "Rajin membuang sampah pada tempatnya dan merawat tanaman" },
@@ -579,7 +589,6 @@
             { id: "cat_45", group: 4, groupName: "Kebersihan, Kerapian & Gaya", title: "Siswa Paling Estetik", desc: "Barang-barang dan hasil karyanya selalu enak dipandang" },
             { id: "cat_46", group: 4, groupName: "Kebersihan, Kerapian & Gaya", title: "Siswa dengan Senyum Terbaik", desc: "Murah senyum kepada semua orang" },
 
-            // Grup 5: Kategori Bakat, Hobi & Hiburan / Fun Awards (10 kategori)
             { id: "cat_47", group: 5, groupName: "Bakat, Hobi & Hiburan / Fun Awards", title: "Siswa Paling Kocak / Mood Booster Kelas", desc: "Selalu berhasil mencairkan suasana" },
             { id: "cat_48", group: 5, groupName: "Bakat, Hobi & Hiburan / Fun Awards", title: "Seniman / Pelukis Terbaik", desc: "Bakat menggambar dan mewarnai terbaik" },
             { id: "cat_49", group: 5, groupName: "Bakat, Hobi & Hiburan / Fun Awards", title: "Penyanyi / Musisi Terbaik", desc: "Bakat tarik suara atau alat musik terbaik" },
@@ -592,7 +601,6 @@
             { id: "cat_56", group: 5, groupName: "Bakat, Hobi & Hiburan / Fun Awards", title: "Siswa Teladan Keseluruhan (Best of the Best)", desc: "Perwakilan terbaik dari seluruh aspek" }
         ];
 
-        // 2. STATE APLIKASI
         let db = null;
 
         let appSettings = {
@@ -601,26 +609,20 @@
             adminPassword: 'panitia2026'
         };
 
-        // List siswa: [{ id: 'stu_01', name: '...', token: 'K6-1234', submitted: false }]
         let studentsList = [];
-        // Map drafts aktif: { 'K6-1234': { cat_01: 'stu_05', ... } }
         let draftsMap = {};
-        // List ballots rahasia: [{ id: 'ballot_01', choices: { cat_01: 'stu_05', ... }, submittedAt: '...' }]
         let submittedBallots = [];
 
-        // Sesi Siswa Aktif
         let activeStudent = null;
-        let currentDraft = {}; // { cat_id: student_id }
+        let currentDraft = {};
         let saveDraftTimeout = null;
         let isAdminAuthenticated = false;
 
-        // 3. INISIALISASI FIREBASE CLOUD FIRESTORE
         async function initFirebase() {
             try {
                 const app = initializeApp(firebaseConfig);
                 db = getFirestore(app);
 
-                // Verifikasi koneksi langsung ke Firestore sebelum memasang listener
                 const settingsRef = doc(db, 'settings', 'config');
                 const snap = await getDoc(settingsRef);
                 if (snap.exists()) {
@@ -656,11 +658,9 @@
             }
         }
 
-        // 4. REALTIME LISTENERS KE KOLEKSI FIRESTORE
         function setupRealtimeListeners() {
             if (!db) return;
 
-            // Listener 1: Pengaturan Aplikasi (settings/config)
             const settingsRef = doc(db, 'settings', 'config');
             onSnapshot(settingsRef, (docSnap) => {
                 if (docSnap.exists()) {
@@ -671,20 +671,17 @@
                 console.error("Error listening settings:", error);
             });
 
-            // Listener 2: Daftar Siswa & Status Token (students)
             const studentsCol = collection(db, 'students');
             onSnapshot(studentsCol, (snapshot) => {
                 const list = [];
                 snapshot.forEach(docSnap => {
                     const data = docSnap.data();
-                    // Kompatibilitas field submitted / hasVoted
                     const isSubmitted = Boolean(data.submitted ?? data.hasVoted);
                     list.push({ id: docSnap.id, ...data, submitted: isSubmitted });
                 });
                 list.sort((a, b) => (a.order || 0) - (b.order || 0));
                 studentsList = list;
 
-                // Jika siswa sedang aktif login, perbarui statusnya
                 if (activeStudent) {
                     const updated = studentsList.find(s => s.id === activeStudent.id);
                     if (updated) {
@@ -702,7 +699,6 @@
                 console.error("Error listening students:", error);
             });
 
-            // Listener 3: Drafts Lintas Perangkat (drafts)
             const draftsCol = collection(db, 'drafts');
             onSnapshot(draftsCol, (snapshot) => {
                 const map = {};
@@ -715,7 +711,6 @@
                 console.error("Error listening drafts:", error);
             });
 
-            // Listener 4: Kotak Suara Rahasia (ballots)
             const ballotsCol = collection(db, 'ballots');
             onSnapshot(ballotsCol, (snapshot) => {
                 const list = [];
@@ -752,7 +747,6 @@
                 loginBtn.classList.remove('opacity-50', 'cursor-not-allowed');
             }
 
-            // Update teks aturan self-vote di halaman voting siswa
             const ruleText = document.getElementById('selfVoteRuleText');
             if (ruleText) {
                 if (appSettings.preventSelfVote) {
@@ -767,7 +761,6 @@
             }
         }
 
-        // 5. NAVIGASI HALAMAN
         window.switchView = function(viewName) {
             document.getElementById('viewLogin').classList.add('hidden');
             document.getElementById('viewVoting').classList.add('hidden');
@@ -798,7 +791,6 @@
             lucide.createIcons();
         };
 
-        // 6. LOGIKA LOGIN & VOTING SISWA
         window.handleStudentLogin = async function(e) {
             e.preventDefault();
             if (!db) {
@@ -830,7 +822,6 @@
                 return;
             }
 
-            // Muat draft tersimpan dari koleksi Firestore drafts/{pin}
             try {
                 const draftRef = doc(db, 'drafts', found.token.toUpperCase());
                 const draftSnap = await getDoc(draftRef);
@@ -844,7 +835,6 @@
                 currentDraft = draftsMap[found.token.toUpperCase()] ? { ...draftsMap[found.token.toUpperCase()] } : {};
             }
             
-            // Bersihkan draft jika ada pilihan self-vote yang melanggar aturan
             if (appSettings.preventSelfVote) {
                 for (const catId in currentDraft) {
                     if (currentDraft[catId] === activeStudent.id) {
@@ -875,16 +865,13 @@
             switchView('submitted');
         }
 
-        // Render 56 Kategori dengan pencegahan nama ganda otomatis
         function renderVotingCategories() {
             const container = document.getElementById('categoriesContainer');
             const searchQuery = document.getElementById('categorySearchInput').value.toLowerCase().trim();
             const groupFilter = document.getElementById('groupFilterSelect').value;
 
-            // Kumpulkan ID siswa yang sudah dipilih di kategori mana pun
             const selectedStudentIds = new Set(Object.values(currentDraft).filter(Boolean));
 
-            // Kelompokkan kategori berdasarkan grup (1 - 5)
             const groups = [
                 { id: 1, title: "1. Kategori Akademik & Kecerdasan", icon: "graduation-cap", color: "text-blue-600 bg-blue-50 border-blue-200" },
                 { id: 2, title: "2. Kategori Sikap, Karakter & Kepribadian", icon: "heart-handshake", color: "text-emerald-600 bg-emerald-50 border-emerald-200" },
@@ -921,22 +908,18 @@
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
                 `;
 
-                grpCats.forEach((cat, idx) => {
+                grpCats.forEach((cat) => {
                     const globalNumber = CATEGORIES_DATA.findIndex(item => item.id === cat.id) + 1;
                     const chosenStudentId = currentDraft[cat.id] || "";
                     const isFilled = Boolean(chosenStudentId);
 
-                    // Bangun opsi dropdown siswa yang tersedia
                     let optionsHtml = `<option value="">-- Pilih 1 Siswa --</option>`;
                     studentsList.forEach(stu => {
-                        // Cek aturan tidak boleh pilih diri sendiri
                         if (appSettings.preventSelfVote && activeStudent && stu.id === activeStudent.id) {
                             return;
                         }
-                        // Cek apakah siswa sudah dipilih di kategori LAIN
                         const isUsedElsewhere = selectedStudentIds.has(stu.id) && chosenStudentId !== stu.id;
                         if (isUsedElsewhere) {
-                            // Sembunyikan/nonaktifkan agar tidak ada nama ganda!
                             optionsHtml += `<option value="${stu.id}" disabled class="text-slate-400 bg-slate-100">${stu.name} (Sudah dipilih di kategori lain)</option>`;
                         } else {
                             const selectedAttr = chosenStudentId === stu.id ? 'selected' : '';
@@ -991,7 +974,6 @@
             if (!studentId) {
                 delete currentDraft[catId];
             } else {
-                // Validasi ganda untuk memastikan tidak ada duplikat
                 const alreadyUsed = Object.entries(currentDraft).find(([k, v]) => k !== catId && v === studentId);
                 if (alreadyUsed) {
                     showToast("Nama siswa tersebut sudah dipilih di kategori lain!", "error");
@@ -1021,10 +1003,12 @@
                 submitBtn.disabled = false;
                 hintText.innerHTML = `<span class="text-emerald-700 font-bold">Semua 56 kategori sudah terisi!</span> Klik kirim untuk mengunci suara rahasiamu.`;
             } else {
-                submitBtn.disabled = false; // Tetap bisa diklik untuk memberi pesan kategori mana yang kurang
+                submitBtn.disabled = false;
                 const sisa = total - filledCount;
                 hintText.innerHTML = `Kurang <strong>${sisa} kategori</strong> lagi. Semua kategori wajib diisi dengan nama berbeda.`;
-        // Auto-save draft ke Firebase Firestore (drafts/{pin})
+            }
+        }
+
         function triggerAutoSaveDraft() {
             if (!db || !activeStudent) return;
             const indicator = document.getElementById('draftSaveIndicator');
@@ -1049,7 +1033,6 @@
             }, 500);
         }
 
-        // Kirim Suara Final (Anonim & Mengunci PIN)
         window.confirmSubmitVote = function() {
             const filledCount = Object.keys(currentDraft).length;
             if (filledCount < CATEGORIES_DATA.length) {
@@ -1060,7 +1043,6 @@
                 return;
             }
 
-            // Pastikan 56 pilihan unik
             const uniqueStudents = new Set(Object.values(currentDraft));
             if (uniqueStudents.size !== CATEGORIES_DATA.length) {
                 showToast("Terdeteksi nama ganda. Pastikan 56 kategori diisi 56 nama berbeda.", "error");
@@ -1079,7 +1061,6 @@
         async function submitFinalBallotToCloud() {
             if (!db || !activeStudent) return;
             try {
-                // 1. Simpan surat suara ke koleksi 'ballots' TANPA menyimpan nama/ID/PIN pemilih (100% Rahasia)
                 const anonymousBallotId = `ballot_${crypto.randomUUID()}`;
                 const ballotRef = doc(db, 'ballots', anonymousBallotId);
                 await setDoc(ballotRef, {
@@ -1087,14 +1068,12 @@
                     submittedAt: new Date().toISOString()
                 });
 
-                // 2. Tandai status siswa sudah voting (submitted: true)
                 const stuRef = doc(db, 'students', activeStudent.id);
                 await updateDoc(stuRef, {
                     submitted: true,
                     submittedAt: new Date().toISOString()
                 });
 
-                // 3. Hapus dokumen draft siswa demi menjaga kerahasiaan mutlak
                 const draftRef = doc(db, 'drafts', activeStudent.token.toUpperCase());
                 await deleteDoc(draftRef);
 
@@ -1106,7 +1085,6 @@
             }
         }
 
-        // 7. LOGIKA DASHBOARD PANITIA / ADMIN
         window.openAdminAuth = function() {
             if (isAdminAuthenticated) {
                 switchView('admin');
@@ -1171,7 +1149,6 @@
             document.getElementById('statPendingCount').textContent = pending;
         }
 
-        // Generate contoh 56 nama siswa jika panitia ingin uji coba cepat
         window.fillSample56Students = function() {
             const firstNames = ["Ahmad", "Aisyah", "Budi", "Citra", "Dimas", "Eka", "Fajar", "Gita", "Hendra", "Indah", "Joko", "Kartika", "Lukman", "Maya"];
             const lastNames = ["Pratama", "Putri", "Santoso", "Lestari", "Saputra", "Wijaya", "Kusuma", "Nugroho"];
@@ -1185,11 +1162,10 @@
             showToast("56 nama contoh diisi. Klik 'Simpan & Generate PIN Token'.", "info");
         };
 
-        // Import 56 Siswa & Generate PIN Token Unik
         window.handleBulkImportStudents = function() {
             const rawText = document.getElementById('bulkStudentsTextarea').value;
             const lines = rawText.split('\n')
-                .map(line => line.replace(/^\d+[\.\)\-\s]+/, '').trim()) // Hapus nomor urut di depan jika ada
+                .map(line => line.replace(/^\d+[\.\)\-\s]+/, '').trim())
                 .filter(line => line.length > 0);
 
             if (lines.length === 0) {
@@ -1213,7 +1189,6 @@
         async function executeBulkImport(names) {
             if (!db) return;
             try {
-                // Hapus data siswa lama, drafts lama, dan ballots lama
                 for (const oldStu of studentsList) {
                     await deleteDoc(doc(db, 'students', oldStu.id));
                     await deleteDoc(doc(db, 'drafts', oldStu.token.toUpperCase())).catch(() => {});
@@ -1222,7 +1197,6 @@
                     await deleteDoc(doc(db, 'ballots', oldBal.id));
                 }
 
-                // Generate PIN unik tanpa duplikat
                 const usedTokens = new Set();
                 for (let i = 0; i < names.length; i++) {
                     let pin = '';
@@ -1317,7 +1291,6 @@
             downloadCSV(csv, "Daftar_PIN_Siswa_Kelas_6.csv");
         };
 
-        // Fungsi Cetak Kupon PIN Siswa (untuk dibagikan di kelas)
         window.printPinCoupons = function() {
             if (studentsList.length === 0) {
                 showToast("Belum ada data siswa untuk dicetak.", "error");
@@ -1327,7 +1300,6 @@
             const printArea = document.getElementById('printArea');
             const pageUrl = window.location.href.split('#')[0];
 
-            // Pindahkan sementara id printArea agar media print mencetak kupon
             printArea.id = 'printAreaInactive';
             couponsContainer.id = 'printArea';
             couponsContainer.classList.remove('hidden');
@@ -1351,7 +1323,6 @@
 
             window.print();
 
-            // Kembalikan state DOM setelah dialog print ditutup
             setTimeout(() => {
                 couponsContainer.classList.add('hidden');
                 couponsContainer.id = 'printCouponsArea';
@@ -1363,35 +1334,12 @@
             window.print();
         };
 
-        window.copySingleToken = function(name, token) {
-            copyToClipboard(`Halo ${name}, ini PIN rahasia kamu untuk voting Malam Apresiasi Kelas 6: ${token}`);
-            showToast(`PIN untuk ${name} disalin!`, "success");
-        };
-
-        window.copyAllTokens = function() {
-            if (studentsList.length === 0) return;
-            const text = studentsList.map((s, i) => `${i + 1}. ${s.name} -> PIN: ${s.token}`).join('\n');
-            copyToClipboard(text);
-            showToast("Seluruh daftar nama & PIN berhasil disalin!", "success");
-        };
-
-        window.exportTokensCSV = function() {
-            if (studentsList.length === 0) return;
-            let csv = "No,Nama Siswa,Kode PIN,Status Voting\n";
-            studentsList.forEach((s, i) => {
-                csv += `${i + 1},"${s.name}",${s.token},${s.hasVoted ? 'Sudah' : 'Belum'}\n`;
-            });
-            downloadCSV(csv, "Daftar_PIN_Siswa_Kelas_6.csv");
-        };
-
-        // 8. ALGORITMA PENENTU PEMENANG UNIK (1 SISWA = 1 KATEGORI)
-        // Menggunakan Hungarian Algorithm (Maximum Weight Bipartite Matching)
+        // 8. ALGORITMA PENENTU PEMENANG UNIK (HUNGARIAN ALGORITHM)
         function solveMaximumWeightMatching(weightMatrix) {
-            const n = weightMatrix.length; // Jumlah baris (siswa)
-            const m = weightMatrix[0].length; // Jumlah kolom (kategori = 56)
+            const n = weightMatrix.length;
+            const m = weightMatrix[0].length;
             const size = Math.max(n, m);
 
-            // Cari nilai maksimum untuk mengubah masalah Maximum menjadi Minimum Cost
             let maxVal = 0;
             for (let i = 0; i < n; i++) {
                 for (let j = 0; j < m; j++) {
@@ -1399,17 +1347,15 @@
                 }
             }
 
-            // Buat matriks cost ukuran size x size
             const cost = Array.from({ length: size }, (_, i) =>
                 Array.from({ length: size }, (_, j) => {
                     if (i < n && j < m) {
                         return maxVal - weightMatrix[i][j];
                     }
-                    return maxVal; // Dummy padding
+                    return maxVal;
                 })
             );
 
-            // Implementasi Hungarian Algorithm O(size^3)
             const u = new Array(size + 1).fill(0);
             const v = new Array(size + 1).fill(0);
             const p = new Array(size + 1).fill(0);
@@ -1459,7 +1405,6 @@
                 } while (j0 !== 0);
             }
 
-            // Hasil mapping: categoryIndex -> studentIndex
             const catToStudent = new Array(m).fill(-1);
             for (let j = 1; j <= m; j++) {
                 const assignedStudent = p[j] - 1;
@@ -1476,7 +1421,6 @@
 
             if (numStudents === 0) return [];
 
-            // Matriks perolehan suara: voteMatrix[studentIdx][catIdx]
             const voteMatrix = Array.from({ length: numStudents }, () => new Array(numCats).fill(0));
             const studentIndexMap = new Map();
             studentsList.forEach((s, idx) => studentIndexMap.set(s.id, idx));
@@ -1484,7 +1428,6 @@
             const catIndexMap = new Map();
             CATEGORIES_DATA.forEach((c, idx) => catIndexMap.set(c.id, idx));
 
-            // Hitung seluruh suara masuk dari kotak suara rahasia
             submittedBallots.forEach(ballot => {
                 if (!ballot.choices) return;
                 for (const [catId, stuId] of Object.entries(ballot.choices)) {
@@ -1496,7 +1439,6 @@
                 }
             });
 
-            // Jalankan algoritma pencocokan optimal (1 siswa = 1 kategori unik)
             const assignment = solveMaximumWeightMatching(voteMatrix);
 
             return CATEGORIES_DATA.map((cat, cIdx) => {
@@ -1526,7 +1468,7 @@
             if (!tbody) return;
 
             if (studentsList.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="5" class="py-10 text-center text-slate-400 text-sm">Belum ada data siswa. Tambahkan 56 siswa di menu Pengaturan terlebih dahulu.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="5" class="py-10 text-center text-slate-400 text-sm">Belum ada data siswa. Tambahkan 56 siswa di menu Daftar Siswa & PIN terlebih dahulu.</td></tr>`;
                 subtitle.textContent = "Menunggu daftar siswa diinput oleh panitia.";
                 return;
             }
@@ -1561,7 +1503,6 @@
             downloadCSV(csv, "Hasil_Pemenang_Malam_Apresiasi_Kelas_6.csv");
         };
 
-        // 9. PENGATURAN ADMIN & RESET
         window.updateAdminSettings = async function() {
             if (!db) return;
             const isOpen = document.getElementById('toggleVotingOpen').checked;
@@ -1618,7 +1559,6 @@
             );
         };
 
-        // 10. UTILITAS UI (TOAST, MODAL, CLIPBOARD, CSV)
         function showToast(message, type = "info") {
             const container = document.getElementById('toastContainer');
             const toast = document.createElement('div');
@@ -1702,7 +1642,6 @@
             document.body.removeChild(link);
         }
 
-        // Jalankan saat halaman selesai dimuat
         window.addEventListener('DOMContentLoaded', () => {
             lucide.createIcons();
             initFirebase();
