@@ -106,7 +106,7 @@
                     <i data-lucide="award" class="w-6 h-6"></i>
                 </div>
                 <div>
-                    <h1 class="font-serif font-bold text-base sm:text-lg tracking-wide text-gold-300 leading-tight">Malam Apresiasi Kelas 6</h1>
+                    <h1 class="font-serif font-bold text-base sm:text-lg tracking-wide text-gold-300 leading-tight" id="headerEventTitle">Malam Apresiasi Kelas 6</h1>
                     <p class="text-[11px] text-slate-300 hidden sm:block">Sistem E-Voting Rahasia & Penentu Pemenang</p>
                 </div>
             </div>
@@ -144,7 +144,7 @@
                         <i data-lucide="sparkles" class="w-8 h-8"></i>
                     </div>
                     <h2 class="font-serif text-2xl font-bold text-white mb-1">Selamat Datang!</h2>
-                    <p class="text-gold-300/90 text-sm">Malam Apresiasi Siswa Kelas 6</p>
+                    <p class="text-gold-300/90 text-sm" id="loginEventSubtitle">Malam Apresiasi Siswa Kelas 6</p>
                 </div>
 
                 <div class="p-6 sm:p-8">
@@ -166,12 +166,12 @@
                                     class="w-full px-4 py-3.5 rounded-xl border-2 border-slate-200 focus:border-gold-500 focus:ring-4 focus:ring-gold-500/10 outline-none text-center font-mono text-lg font-bold tracking-widest uppercase transition">
                             </div>
                             <p class="text-xs text-slate-500 mt-2 text-center">
-                                Gunakan PIN unik yang dibagikan panitia. Pilihanmu <strong>100% rahasia</strong> dan tersimpan otomatis di cloud.
+                                Gunakan PIN unik yang dibagikan panitia. Pilihanmu <strong>rahasia</strong> dan tersimpan otomatis di cloud.
                             </p>
                         </div>
 
                         <button type="submit" id="btnStudentLogin" class="w-full py-3.5 px-6 rounded-xl bg-gradient-to-r from-navy-900 to-navy-800 hover:from-navy-800 hover:to-navy-900 text-gold-300 font-bold text-base shadow-lg hover:shadow-xl transition flex items-center justify-center gap-2">
-                            <span>Mulai Memilih (56 Kategori)</span>
+                            <span>Mulai Memilih (<span id="loginCatCount">56</span> Kategori)</span>
                             <i data-lucide="arrow-right" class="w-5 h-5"></i>
                         </button>
                     </form>
@@ -191,7 +191,7 @@
         </section>
 
         <!-- ========================================================= -->
-        <!-- VIEW 2: FORMULIR VOTING SISWA (56 KATEGORI)               -->
+        <!-- VIEW 2: FORMULIR VOTING SISWA (DINAMIS N KATEGORI)        -->
         <!-- ========================================================= -->
         <section id="viewVoting" class="hidden space-y-6 pb-24">
             <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-md border border-slate-200 sticky top-20 z-20">
@@ -209,7 +209,7 @@
                     <div class="flex items-center gap-3">
                         <div class="text-right">
                             <div class="text-xs text-slate-500">Progres Pilihan</div>
-                            <div class="text-sm sm:text-base font-bold text-navy-900"><span id="progressCount">0</span> / 56 Kategori Terisi</div>
+                            <div class="text-sm sm:text-base font-bold text-navy-900"><span id="progressCount">0</span> / <span id="progressTotalCats">56</span> Kategori Terisi</div>
                         </div>
                         <button onclick="logoutStudent()" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 transition" title="Keluar / Ganti PIN">
                             <i data-lucide="log-out" class="w-4 h-4"></i>
@@ -229,26 +229,21 @@
                             class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm outline-none focus:border-gold-500">
                     </div>
                     <select id="groupFilterSelect" onchange="filterCategories()" class="px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm font-medium text-slate-700 outline-none focus:border-gold-500">
-                        <option value="all">Semua Grup (56 Kategori)</option>
+                        <option value="all">Semua Grup</option>
                         <option value="unfilled">Belum Diisi Saja</option>
-                        <option value="1">1. Akademik & Kecerdasan</option>
-                        <option value="2">2. Sikap & Karakter</option>
-                        <option value="3">3. Sosial & Kepemimpinan</option>
-                        <option value="4">4. Kebersihan & Gaya</option>
-                        <option value="5">5. Bakat & Fun Awards</option>
                     </select>
                 </div>
                 <p id="selfVoteRuleText" class="text-[11px] text-slate-500 mt-2"></p>
             </div>
 
-            <!-- Daftar 56 Kategori -->
+            <!-- Daftar Kategori Dinamis -->
             <div id="categoriesContainer" class="space-y-8"></div>
 
             <!-- Sticky Bottom Submit Bar -->
             <div class="fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur-md border-t border-slate-200 p-4 z-30 shadow-lg">
                 <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
                     <p id="submitHintText" class="text-xs sm:text-sm text-slate-600 text-center sm:text-left">
-                        Isi seluruh 56 kategori dengan nama berbeda sebelum mengirim.
+                        Isi seluruh kategori dengan nama berbeda sebelum mengirim.
                     </p>
                     <button id="btnSubmitFinalVote" onclick="confirmSubmitVote()" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-gradient-to-r from-emerald-600 to-emerald-700 hover:from-emerald-700 hover:to-emerald-800 text-white font-bold text-sm shadow-lg transition flex items-center justify-center gap-2">
                         <i data-lucide="send" class="w-4 h-4"></i>
@@ -268,7 +263,7 @@
                 </div>
                 <h2 class="font-serif text-2xl font-bold text-slate-900 mb-2">Terima Kasih, <span id="submittedVoterName">Siswa</span>!</h2>
                 <p class="text-slate-600 text-sm leading-relaxed mb-6">
-                    Suara rahasiamu untuk ke-<strong>56 Kategori Malam Apresiasi Kelas 6</strong> telah resmi terkunci dan tersimpan di server. Identitas pilihanmu dirahasiakan sepenuhnya.
+                    Suara rahasiamu untuk ke-<strong id="submittedCatCount">56</strong> Kategori <strong id="submittedEventTitle">Malam Apresiasi Kelas 6</strong> telah resmi terkunci dan tersimpan di server. Identitas pilihanmu dirahasiakan sepenuhnya.
                 </p>
                 <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-500 mb-6">
                     Status PIN <span id="submittedTokenCode" class="font-mono font-bold text-slate-800"></span>: <span class="text-emerald-600 font-bold">SUDAH MEMILIH (TERKUNCI)</span>
@@ -288,14 +283,18 @@
                     <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gold-500/20 text-gold-300 text-xs font-semibold mb-2">
                         <i data-lucide="shield" class="w-3.5 h-3.5"></i> Panel Kendali Panitia
                     </div>
-                    <h2 class="font-serif text-2xl font-bold text-white">Dashboard Malam Apresiasi Kelas 6</h2>
-                    <p class="text-slate-300 text-xs sm:text-sm mt-1">Kelola daftar 56 siswa, PIN token, pantau partisipasi, dan hitung pemenang unik otomatis.</p>
+                    <h2 class="font-serif text-2xl font-bold text-white" id="adminHeaderTitle">Dashboard Malam Apresiasi Kelas 6</h2>
+                    <p class="text-slate-300 text-xs sm:text-sm mt-1">Kelola daftar siswa, kategori penghargaan, PIN token, dan hitung pemenang unik otomatis.</p>
                 </div>
 
-                <div class="grid grid-cols-3 gap-2 sm:gap-3 bg-navy-950/50 p-3 rounded-2xl border border-white/10">
+                <div class="grid grid-cols-4 gap-2 sm:gap-3 bg-navy-950/50 p-3 rounded-2xl border border-white/10">
                     <div class="text-center px-2">
                         <div class="text-lg sm:text-2xl font-bold text-gold-400" id="statTotalStudents">0</div>
-                        <div class="text-[11px] text-slate-400">Total Siswa</div>
+                        <div class="text-[11px] text-slate-400">Siswa</div>
+                    </div>
+                    <div class="text-center px-2 border-l border-white/10">
+                        <div class="text-lg sm:text-2xl font-bold text-sky-400" id="statTotalCategories">0</div>
+                        <div class="text-[11px] text-slate-400">Kategori</div>
                     </div>
                     <div class="text-center px-2 border-x border-white/10">
                         <div class="text-lg sm:text-2xl font-bold text-emerald-400" id="statVotedCount">0</div>
@@ -308,36 +307,40 @@
                 </div>
             </div>
 
+            <!-- Admin Tabs Navigation -->
             <div class="flex overflow-x-auto gap-2 pb-1 no-print">
                 <button onclick="switchAdminTab('students')" id="tabBtnStudents" class="admin-tab-btn px-4 py-2.5 rounded-xl text-sm font-bold bg-navy-900 text-gold-300 shadow flex items-center gap-2 shrink-0">
                     <i data-lucide="users" class="w-4 h-4"></i> 1. Daftar Siswa & PIN
                 </button>
+                <button onclick="switchAdminTab('categories')" id="tabBtnCategories" class="admin-tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold bg-white text-slate-600 hover:bg-slate-100 border border-slate-200 flex items-center gap-2 shrink-0">
+                    <i data-lucide="list-checks" class="w-4 h-4"></i> 2. Kelola Kategori
+                </button>
                 <button onclick="switchAdminTab('winners')" id="tabBtnWinners" class="admin-tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold bg-white text-slate-600 hover:bg-slate-100 border border-slate-200 flex items-center gap-2 shrink-0">
-                    <i data-lucide="trophy" class="w-4 h-4"></i> 2. Rekapitulasi & Pemenang Unik
+                    <i data-lucide="trophy" class="w-4 h-4"></i> 3. Rekapitulasi & Pemenang Unik
                 </button>
                 <button onclick="switchAdminTab('settings')" id="tabBtnSettings" class="admin-tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold bg-white text-slate-600 hover:bg-slate-100 border border-slate-200 flex items-center gap-2 shrink-0">
-                    <i data-lucide="settings" class="w-4 h-4"></i> 3. Pengaturan & Reset
+                    <i data-lucide="settings" class="w-4 h-4"></i> 4. Pengaturan & Reset
                 </button>
             </div>
 
-            <!-- TAB 1: DAFTAR SISWA & PIN TOKEN -->
+            <!-- TAB 1: DAFTAR SISWA & PIN TOKEN (FLEKSIBEL N SISWA) -->
             <div id="adminTabStudents" class="space-y-4">
                 <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3 no-print">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                         <div>
                             <h3 class="font-bold text-slate-900 text-base flex items-center gap-2">
-                                <i data-lucide="user-plus" class="w-5 h-5 text-gold-600"></i> Input Massal Daftar 56 Siswa
+                                <i data-lucide="user-plus" class="w-5 h-5 text-gold-600"></i> Input Massal Daftar Siswa (Jumlah Fleksibel)
                             </h3>
-                            <p class="text-xs text-slate-500 mt-0.5">Tempel (paste) daftar nama siswa kelas 6 di bawah ini (1 nama per baris, maks. 56 siswa) untuk generate PIN otomatis.</p>
+                            <p class="text-xs text-slate-500 mt-0.5">Tempel (paste) daftar seluruh nama siswa (1 nama per baris, berapa pun jumlah siswanya) untuk generate PIN otomatis.</p>
                         </div>
-                        <button onclick="fillSample56Students()" class="text-xs font-semibold text-blue-600 hover:underline self-start sm:self-auto">
+                        <button onclick="fillSampleStudents()" class="text-xs font-semibold text-blue-600 hover:underline self-start sm:self-auto">
                             Isi Contoh 56 Nama
                         </button>
                     </div>
                     <textarea id="bulkStudentsTextarea" rows="5" placeholder="1. Ahmad Fauzan&#10;2. Aisyah Putri&#10;3. Budi Santoso&#10;..."
                         class="w-full p-3 rounded-xl border border-slate-200 text-sm font-mono focus:border-gold-500 outline-none"></textarea>
                     <div class="flex flex-wrap items-center justify-between gap-2">
-                        <span class="text-xs text-slate-500">Kode PIN unik berformat <code class="font-mono font-bold text-slate-700">K6-XXXX</code> akan dibuat otomatis.</span>
+                        <span class="text-xs text-slate-500">Kode PIN unik berformat <code class="font-mono font-bold text-slate-700">K6-XXXX</code> akan dibuat otomatis untuk setiap baris nama.</span>
                         <button onclick="handleBulkImportStudents()" class="px-5 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-gold-300 font-bold text-xs sm:text-sm shadow transition flex items-center gap-2">
                             <i data-lucide="sparkles" class="w-4 h-4"></i> Simpan & Generate PIN Token
                         </button>
@@ -347,7 +350,7 @@
                 <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4 no-print">
                     <div>
                         <h3 class="font-bold text-slate-900 text-base">Daftar Token & Status Partisipasi Siswa</h3>
-                        <p class="text-xs text-slate-500 mt-0.5">Bagikan PIN masing-masing lewat WhatsApp atau cetak kupon PIN. Isi pilihan tetap 100% rahasia.</p>
+                        <p class="text-xs text-slate-500 mt-0.5">Bagikan PIN masing-masing lewat WhatsApp atau cetak kupon PIN. Isi pilihan tetap rahasia.</p>
                     </div>
                     <div class="flex flex-wrap gap-2">
                         <button onclick="copyAllTokens()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold transition flex items-center gap-1.5">
@@ -384,13 +387,98 @@
                 </div>
             </div>
 
-            <!-- TAB 2: HASIL PEMENANG UNIK (1 SISWA = 1 KATEGORI) -->
+            <!-- TAB 2: KELOLA KATEGORI (FLEKSIBEL M KATEGORI) -->
+            <div id="adminTabCategories" class="hidden space-y-4">
+                <!-- Tambah 1 Kategori Baru -->
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div>
+                            <h3 class="font-bold text-slate-900 text-base flex items-center gap-2">
+                                <i data-lucide="plus-circle" class="w-5 h-5 text-gold-600"></i> Tambah Kategori Penghargaan Baru
+                            </h3>
+                            <p class="text-xs text-slate-500 mt-0.5">Ubah, tambah, atau hapus kategori sesuai jumlah dan kebutuhan angkatan tahun ini atau tahun depan.</p>
+                        </div>
+                        <button onclick="confirmRestoreDefault56Categories()" class="text-xs font-semibold text-amber-700 bg-amber-50 hover:bg-amber-100 px-3 py-1.5 rounded-xl border border-amber-200 self-start sm:self-auto transition">
+                            Pulihkan 56 Kategori Bawaan
+                        </button>
+                    </div>
+
+                    <form onsubmit="handleAddSingleCategory(event)" class="grid grid-cols-1 md:grid-cols-12 gap-3">
+                        <div class="md:col-span-3">
+                            <label class="block text-[11px] font-bold text-slate-600 mb-1">Grup Kategori</label>
+                            <input type="text" id="newCatGroup" list="existingGroupsList" required placeholder="Misal: Akademik & Kecerdasan"
+                                class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm outline-none focus:border-gold-500">
+                            <datalist id="existingGroupsList"></datalist>
+                        </div>
+                        <div class="md:col-span-4">
+                            <label class="block text-[11px] font-bold text-slate-600 mb-1">Nama Kategori</label>
+                            <input type="text" id="newCatTitle" required placeholder="Misal: Siswa Paling Humor"
+                                class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm outline-none focus:border-gold-500">
+                        </div>
+                        <div class="md:col-span-3">
+                            <label class="block text-[11px] font-bold text-slate-600 mb-1">Deskripsi Singkat</label>
+                            <input type="text" id="newCatDesc" placeholder="Keterangan kriteria..."
+                                class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm outline-none focus:border-gold-500">
+                        </div>
+                        <div class="md:col-span-2 flex items-end">
+                            <button type="submit" class="w-full py-2 px-4 rounded-xl bg-navy-900 hover:bg-navy-800 text-gold-300 font-bold text-xs sm:text-sm shadow transition">
+                                + Tambah
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Import Massal Kategori untuk Tahun Depan -->
+                <details class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+                    <summary class="font-bold text-slate-900 text-sm cursor-pointer flex items-center gap-2">
+                        <i data-lucide="file-text" class="w-4 h-4 text-blue-600"></i>
+                        <span>Ganti Semua Kategori Sekaligus (Import Massal Teks)</span>
+                    </summary>
+                    <div class="mt-3 space-y-3 pt-3 border-t border-slate-100">
+                        <p class="text-xs text-slate-500">
+                            Masukkan daftar kategori baru (1 baris = 1 kategori). Format opsional: <code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono">Grup | Nama Kategori | Deskripsi</code> atau cukup <code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono">Nama Kategori</code> saja.
+                        </p>
+                        <textarea id="bulkCategoriesTextarea" rows="5" placeholder="Akademik | Siswa Paling Cerdas | Nilai tertinggi di kelas&#10;Karakter | Siswa Paling Ramah | Selalu menyapa teman&#10;Siswa Paling Kreatif"
+                            class="w-full p-3 rounded-xl border border-slate-200 text-xs sm:text-sm font-mono focus:border-gold-500 outline-none"></textarea>
+                        <div class="flex justify-end">
+                            <button onclick="handleBulkImportCategories()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs sm:text-sm shadow transition">
+                                Simpan Daftar Kategori Baru
+                            </button>
+                        </div>
+                    </div>
+                </details>
+
+                <!-- Tabel Daftar Kategori Aktif -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="p-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div class="font-bold text-sm text-slate-800">Daftar Kategori Aktif (<span id="adminCatCountLabel">0</span> Kategori)</div>
+                        <input type="text" id="adminCategorySearch" oninput="renderAdminCategoriesTable()" placeholder="Cari kategori..."
+                            class="w-full sm:w-72 px-3.5 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm outline-none focus:border-gold-500">
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 text-slate-600 text-xs uppercase border-b border-slate-200">
+                                    <th class="py-3 px-4 w-12 text-center">No</th>
+                                    <th class="py-3 px-4">Grup</th>
+                                    <th class="py-3 px-4">Nama Kategori</th>
+                                    <th class="py-3 px-4">Deskripsi</th>
+                                    <th class="py-3 px-4 text-right w-28">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="adminCategoriesTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 3: HASIL PEMENANG UNIK (1 SISWA = 1 KATEGORI) -->
             <div id="adminTabWinners" class="hidden space-y-4">
                 <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4 no-print">
                     <div>
                         <h3 class="font-bold text-slate-900 text-base">Alokasi Pemenang Unik (Algoritma Optimal)</h3>
                         <p class="text-xs text-slate-500 mt-0.5">
-                            Menggunakan <strong>Maximum Weight Matching (Hungarian Algorithm)</strong> agar seluruh siswa (maks. 56) mendapat tepat 1 kategori berbeda dengan total suara tertinggi.
+                            Menggunakan <strong>Maximum Weight Matching (Hungarian Algorithm)</strong> agar setiap siswa terpilih hanya mendapatkan 1 kategori berbeda dengan total suara tertinggi.
                         </p>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
@@ -403,9 +491,15 @@
                     </div>
                 </div>
 
+                <!-- Peringatan Dinamis jika Jumlah Siswa != Jumlah Kategori -->
+                <div id="ratioMismatchBanner" class="hidden p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs sm:text-sm flex items-start gap-3 no-print">
+                    <i data-lucide="info" class="w-5 h-5 text-amber-600 shrink-0 mt-0.5"></i>
+                    <div id="ratioMismatchText"></div>
+                </div>
+
                 <div id="printArea" class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
                     <div class="p-6 border-b border-slate-200 bg-gradient-to-r from-amber-50/70 to-white">
-                        <h2 class="font-serif text-xl sm:text-2xl font-bold text-navy-900">Daftar Pemenang Malam Apresiasi Siswa Kelas 6</h2>
+                        <h2 class="font-serif text-xl sm:text-2xl font-bold text-navy-900" id="printAnnouncementTitle">Daftar Pemenang Malam Apresiasi Siswa Kelas 6</h2>
                         <p class="text-xs sm:text-sm text-slate-600 mt-1" id="winnerSummarySubtitle">Menghitung berdasarkan suara masuk...</p>
                     </div>
 
@@ -428,13 +522,25 @@
 
             <div id="printCouponsArea" class="hidden"></div>
 
-            <!-- TAB 3: PENGATURAN & RESET -->
+            <!-- TAB 4: PENGATURAN & RESET -->
             <div id="adminTabSettings" class="hidden max-w-2xl space-y-6">
                 <div class="space-y-6">
                     <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-5">
                         <h3 class="font-bold text-slate-900 text-base flex items-center gap-2">
-                            <i data-lucide="sliders" class="w-5 h-5 text-gold-600"></i> Kontrol Sesi & Aturan Voting
+                            <i data-lucide="sliders" class="w-5 h-5 text-gold-600"></i> Judul Acara, Kontrol Sesi & Aturan
                         </h3>
+
+                        <!-- Nama Acara (Bisa diganti tiap tahun) -->
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1.5">Judul Acara / Angkatan</label>
+                            <div class="flex gap-2">
+                                <input type="text" id="eventTitleInput" placeholder="Malam Apresiasi Kelas 6"
+                                    class="flex-1 px-3.5 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-gold-500">
+                                <button onclick="updateEventTitle()" class="px-4 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-gold-300 text-xs font-semibold transition">
+                                    Simpan
+                                </button>
+                            </div>
+                        </div>
 
                         <div class="flex items-center justify-between p-4 rounded-xl bg-slate-50 border border-slate-200">
                             <div>
@@ -477,7 +583,7 @@
                         </h4>
                         <p class="text-xs text-rose-700">Gunakan tombol ini hanya jika ingin menghapus seluruh suara masuk dan draft siswa untuk mengulang voting dari awal.</p>
                         <button onclick="confirmResetVotesOnly()" class="px-4 py-2 rounded-xl bg-white hover:bg-rose-100 text-rose-700 border border-rose-300 text-xs font-bold transition">
-                            Reset Semua Suara & Draft (Daftar Siswa Tetap)
+                            Reset Semua Suara & Draft (Daftar Siswa & Kategori Tetap)
                         </button>
                     </div>
                 </div>
@@ -514,10 +620,44 @@
         </div>
     </div>
 
+    <!-- Modal Edit Kategori -->
+    <div id="editCategoryModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-navy-950/80 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="font-bold text-slate-900 text-lg">Edit Kategori</h3>
+                <button onclick="closeEditCategoryModal()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form onsubmit="handleSaveEditedCategory(event)" class="space-y-4">
+                <input type="hidden" id="editCatId">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Grup Kategori</label>
+                    <input type="text" id="editCatGroup" list="existingGroupsList" required
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:border-navy-900">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Kategori</label>
+                    <input type="text" id="editCatTitle" required
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:border-navy-900">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Deskripsi</label>
+                    <input type="text" id="editCatDesc"
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:border-navy-900">
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeEditCategoryModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-600 text-sm font-semibold">Batal</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-navy-900 text-gold-300 text-sm font-bold">Simpan Perubahan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <!-- Footer -->
     <footer class="bg-white border-t border-slate-200 py-5 mt-auto no-print">
         <div class="max-w-6xl mx-auto px-4 text-center text-xs text-slate-500">
-            Sistem E-Voting Rahasia & Alokasi Pemenang Unik &bull; Malam Apresiasi Siswa Kelas 6
+            Sistem E-Voting Rahasia & Alokasi Pemenang Unik &bull; <span id="footerEventTitle">Malam Apresiasi Siswa Kelas 6</span>
         </div>
     </footer>
 
@@ -538,78 +678,82 @@
             measurementId: "G-CLWQN19ZWJ"
         };
 
-        const CATEGORIES_DATA = [
-            { id: "cat_01", group: 1, groupName: "Akademik & Kecerdasan", title: "Siswa Paling Cerdas", desc: "Nilai akademis tertinggi secara keseluruhan" },
-            { id: "cat_02", group: 1, groupName: "Akademik & Kecerdasan", title: "Siswa Paling Rajin", desc: "Tidak pernah absen dan selalu mengerjakan tugas tepat waktu" },
-            { id: "cat_03", group: 1, groupName: "Akademik & Kecerdasan", title: "Siswa Paling Teliti", desc: "Pekerjaan selalu rapi dan minim kesalahan" },
-            { id: "cat_04", group: 1, groupName: "Akademik & Kecerdasan", title: "Siswa Paling Kritis", desc: "Sering mengajukan pertanyaan mendalam di kelas" },
-            { id: "cat_05", group: 1, groupName: "Akademik & Kecerdasan", title: "Siswa Paling Kreatif", desc: "Selalu punya ide unik dalam tugas atau proyek" },
-            { id: "cat_06", group: 1, groupName: "Akademik & Kecerdasan", title: "Siswa Paling Inovatif", desc: "Sering menemukan cara baru dalam menyelesaikan masalah" },
-            { id: "cat_07", group: 1, groupName: "Akademik & Kecerdasan", title: "Siswa Paling Cepat Tanggap", desc: "Paling cepat memahami materi baru" },
-            { id: "cat_08", group: 1, groupName: "Akademik & Kecerdasan", title: "Siswa Paling Gemar Membaca", desc: "Paling sering meminjam atau membaca buku" },
-            { id: "cat_09", group: 1, groupName: "Akademik & Kecerdasan", title: "Siswa dengan Tulisan Paling Rapi", desc: "Catatan pelajaran paling estetik dan mudah dibaca" },
-            { id: "cat_10", group: 1, groupName: "Akademik & Kecerdasan", title: "Siswa dengan Hafalan Terbaik", desc: "Paling cepat dan lancar dalam tugas hafalan" },
-            { id: "cat_11", group: 1, groupName: "Akademik & Kecerdasan", title: "Siswa Paling Berwawasan Luas", desc: "Tahu banyak informasi umum di luar pelajaran" },
-            { id: "cat_12", group: 1, groupName: "Akademik & Kecerdasan", title: "Siswa dengan Peningkatan Nilai Terbaik", desc: "Most Improved Student" },
+        // Templat 56 Kategori Bawaan (bisa diubah/ditambah/dikurangi kapan saja)
+        const DEFAULT_CATEGORIES = [
+            { order: 1, groupName: "Akademik & Kecerdasan", title: "Siswa Paling Cerdas", desc: "Nilai akademis tertinggi secara keseluruhan" },
+            { order: 2, groupName: "Akademik & Kecerdasan", title: "Siswa Paling Rajin", desc: "Tidak pernah absen dan selalu mengerjakan tugas tepat waktu" },
+            { order: 3, groupName: "Akademik & Kecerdasan", title: "Siswa Paling Teliti", desc: "Pekerjaan selalu rapi dan minim kesalahan" },
+            { order: 4, groupName: "Akademik & Kecerdasan", title: "Siswa Paling Kritis", desc: "Sering mengajukan pertanyaan mendalam di kelas" },
+            { order: 5, groupName: "Akademik & Kecerdasan", title: "Siswa Paling Kreatif", desc: "Selalu punya ide unik dalam tugas atau proyek" },
+            { order: 6, groupName: "Akademik & Kecerdasan", title: "Siswa Paling Inovatif", desc: "Sering menemukan cara baru dalam menyelesaikan masalah" },
+            { order: 7, groupName: "Akademik & Kecerdasan", title: "Siswa Paling Cepat Tanggap", desc: "Paling cepat memahami materi baru" },
+            { order: 8, groupName: "Akademik & Kecerdasan", title: "Siswa Paling Gemar Membaca", desc: "Paling sering meminjam atau membaca buku" },
+            { order: 9, groupName: "Akademik & Kecerdasan", title: "Siswa dengan Tulisan Paling Rapi", desc: "Catatan pelajaran paling estetik dan mudah dibaca" },
+            { order: 10, groupName: "Akademik & Kecerdasan", title: "Siswa dengan Hafalan Terbaik", desc: "Paling cepat dan lancar dalam tugas hafalan" },
+            { order: 11, groupName: "Akademik & Kecerdasan", title: "Siswa Paling Berwawasan Luas", desc: "Tahu banyak informasi umum di luar pelajaran" },
+            { order: 12, groupName: "Akademik & Kecerdasan", title: "Siswa dengan Peningkatan Nilai Terbaik", desc: "Most Improved Student" },
 
-            { id: "cat_13", group: 2, groupName: "Sikap, Karakter & Kepribadian", title: "Siswa Paling Disiplin", desc: "Selalu datang tepat waktu dan mematuhi tata tertib" },
-            { id: "cat_14", group: 2, groupName: "Sikap, Karakter & Kepribadian", title: "Siswa Paling Sopan & Santun", desc: "Tutur kata dan perilaku paling hormat kepada guru dan teman" },
-            { id: "cat_15", group: 2, groupName: "Sikap, Karakter & Kepribadian", title: "Siswa Paling Jujur", desc: "Selalu berkata dan bertindak apa adanya" },
-            { id: "cat_16", group: 2, groupName: "Sikap, Karakter & Kepribadian", title: "Siswa Paling Bertanggung Jawab", desc: "Selalu menuntaskan amanah yang diberikan" },
-            { id: "cat_17", group: 2, groupName: "Sikap, Karakter & Kepribadian", title: "Siswa Paling Mandiri", desc: "Mampu menyelesaikan urusannya tanpa bergantung pada orang lain" },
-            { id: "cat_18", group: 2, groupName: "Sikap, Karakter & Kepribadian", title: "Siswa Paling Sabar", desc: "Tidak mudah terpancing emosi" },
-            { id: "cat_19", group: 2, groupName: "Sikap, Karakter & Kepribadian", title: "Siswa Paling Rendah Hati", desc: "Berprestasi namun tidak pernah menyombongkan diri" },
-            { id: "cat_20", group: 2, groupName: "Sikap, Karakter & Kepribadian", title: "Siswa Paling Pemaaf", desc: "Mudah memaafkan kesalahan teman" },
-            { id: "cat_21", group: 2, groupName: "Sikap, Karakter & Kepribadian", title: "Siswa Paling Dermawan", desc: "Paling suka berbagi makanan atau alat tulis" },
-            { id: "cat_22", group: 2, groupName: "Sikap, Karakter & Kepribadian", title: "Siswa Paling Empati", desc: "Paling peka saat ada teman yang sedang kesulitan atau sedih" },
-            { id: "cat_23", group: 2, groupName: "Sikap, Karakter & Kepribadian", title: "Siswa Paling Berani", desc: "Berani tampil atau mengemukakan pendapat pertama kali" },
-            { id: "cat_24", group: 2, groupName: "Sikap, Karakter & Kepribadian", title: "Siswa Paling Percaya Diri", desc: "Selalu tampil tenang dan yakin di depan umum" },
-            { id: "cat_25", group: 2, groupName: "Sikap, Karakter & Kepribadian", title: "Siswa Paling Religius / Taat Beribadah", desc: "Paling rajin beribadah dan mengajak kebaikan" },
-            { id: "cat_26", group: 2, groupName: "Sikap, Karakter & Kepribadian", title: "Siswa Paling Optimis", desc: "Selalu berpikir positif dalam situasi sulit" },
+            { order: 13, groupName: "Sikap, Karakter & Kepribadian", title: "Siswa Paling Disiplin", desc: "Selalu datang tepat waktu dan mematuhi tata tertib" },
+            { order: 14, groupName: "Sikap, Karakter & Kepribadian", title: "Siswa Paling Sopan & Santun", desc: "Tutur kata dan perilaku paling hormat kepada guru dan teman" },
+            { order: 15, groupName: "Sikap, Karakter & Kepribadian", title: "Siswa Paling Jujur", desc: "Selalu berkata dan bertindak apa adanya" },
+            { order: 16, groupName: "Sikap, Karakter & Kepribadian", title: "Siswa Paling Bertanggung Jawab", desc: "Selalu menuntaskan amanah yang diberikan" },
+            { order: 17, groupName: "Sikap, Karakter & Kepribadian", title: "Siswa Paling Mandiri", desc: "Mampu menyelesaikan urusannya tanpa bergantung pada orang lain" },
+            { order: 18, groupName: "Sikap, Karakter & Kepribadian", title: "Siswa Paling Sabar", desc: "Tidak mudah terpancing emosi" },
+            { order: 19, groupName: "Sikap, Karakter & Kepribadian", title: "Siswa Paling Rendah Hati", desc: "Berprestasi namun tidak pernah menyombongkan diri" },
+            { order: 20, groupName: "Sikap, Karakter & Kepribadian", title: "Siswa Paling Pemaaf", desc: "Mudah memaafkan kesalahan teman" },
+            { order: 21, groupName: "Sikap, Karakter & Kepribadian", title: "Siswa Paling Dermawan", desc: "Paling suka berbagi makanan atau alat tulis" },
+            { order: 22, groupName: "Sikap, Karakter & Kepribadian", title: "Siswa Paling Empati", desc: "Paling peka saat ada teman yang sedang kesulitan atau sedih" },
+            { order: 23, groupName: "Sikap, Karakter & Kepribadian", title: "Siswa Paling Berani", desc: "Berani tampil atau mengemukakan pendapat pertama kali" },
+            { order: 24, groupName: "Sikap, Karakter & Kepribadian", title: "Siswa Paling Percaya Diri", desc: "Selalu tampil tenang dan yakin di depan umum" },
+            { order: 25, groupName: "Sikap, Karakter & Kepribadian", title: "Siswa Paling Religius / Taat Beribadah", desc: "Paling rajin beribadah dan mengajak kebaikan" },
+            { order: 26, groupName: "Sikap, Karakter & Kepribadian", title: "Siswa Paling Optimis", desc: "Selalu berpikir positif dalam situasi sulit" },
 
-            { id: "cat_27", group: 3, groupName: "Sosial, Kepemimpinan & Kerja Sama", title: "Pemimpin Terbaik", desc: "Mampu mengayomi dan mengarahkan teman-temannya" },
-            { id: "cat_28", group: 3, groupName: "Sosial, Kepemimpinan & Kerja Sama", title: "Siswa Paling Peduli Teman", desc: "Selalu siap membantu teman yang tertinggal pelajaran" },
-            { id: "cat_29", group: 3, groupName: "Sosial, Kepemimpinan & Kerja Sama", title: "Siswa Paling Ramah", desc: "Menyapa dan berteman dengan siapa saja tanpa membeda-bedakan" },
-            { id: "cat_30", group: 3, groupName: "Sosial, Kepemimpinan & Kerja Sama", title: "Siswa Paling Kompak / Team Player Terbaik", desc: "Enak diajak kerja kelompok" },
-            { id: "cat_31", group: 3, groupName: "Sosial, Kepemimpinan & Kerja Sama", title: "Pendengar Terbaik", desc: "Selalu menjadi tempat curhat yang baik bagi teman" },
-            { id: "cat_32", group: 3, groupName: "Sosial, Kepemimpinan & Kerja Sama", title: "Penengah Terbaik", desc: "Selalu berhasil mendamaikan teman yang berselisih" },
-            { id: "cat_33", group: 3, groupName: "Sosial, Kepemimpinan & Kerja Sama", title: "Siswa Paling Populer / Supel", desc: "Dikenal luas oleh teman lintas kelas" },
-            { id: "cat_34", group: 3, groupName: "Sosial, Kepemimpinan & Kerja Sama", title: "Motivator Terbaik", desc: "Sering menyemangati teman-temannya" },
-            { id: "cat_35", group: 3, groupName: "Sosial, Kepemimpinan & Kerja Sama", title: "Siswa Paling Aktif Berorganisasi", desc: "Aktif di OSIS, Pramuka, atau ekstrakurikuler" },
-            { id: "cat_36", group: 3, groupName: "Sosial, Kepemimpinan & Kerja Sama", title: "Komunikator Terbaik", desc: "Mampu menjelaskan sesuatu dengan bahasa yang mudah dipahami" },
-            { id: "cat_37", group: 3, groupName: "Sosial, Kepemimpinan & Kerja Sama", title: "Siswa Paling Loyal", desc: "Setia kawan dalam kondisi apa pun" },
-            { id: "cat_38", group: 3, groupName: "Sosial, Kepemimpinan & Kerja Sama", title: "Siswa Paling Bisa Diandalkan", desc: "Selalu siap turun tangan saat kelas butuh bantuan" },
+            { order: 27, groupName: "Sosial, Kepemimpinan & Kerja Sama", title: "Pemimpin Terbaik", desc: "Mampu mengayomi dan mengarahkan teman-temannya" },
+            { order: 28, groupName: "Sosial, Kepemimpinan & Kerja Sama", title: "Siswa Paling Peduli Teman", desc: "Selalu siap membantu teman yang tertinggal pelajaran" },
+            { order: 29, groupName: "Sosial, Kepemimpinan & Kerja Sama", title: "Siswa Paling Ramah", desc: "Menyapa dan berteman dengan siapa saja tanpa membeda-bedakan" },
+            { order: 30, groupName: "Sosial, Kepemimpinan & Kerja Sama", title: "Siswa Paling Kompak / Team Player Terbaik", desc: "Enak diajak kerja kelompok" },
+            { order: 31, groupName: "Sosial, Kepemimpinan & Kerja Sama", title: "Pendengar Terbaik", desc: "Selalu menjadi tempat curhat yang baik bagi teman" },
+            { order: 32, groupName: "Sosial, Kepemimpinan & Kerja Sama", title: "Penengah Terbaik", desc: "Selalu berhasil mendamaikan teman yang berselisih" },
+            { order: 33, groupName: "Sosial, Kepemimpinan & Kerja Sama", title: "Siswa Paling Populer / Supel", desc: "Dikenal luas oleh teman lintas kelas" },
+            { order: 34, groupName: "Sosial, Kepemimpinan & Kerja Sama", title: "Motivator Terbaik", desc: "Sering menyemangati teman-temannya" },
+            { order: 35, groupName: "Sosial, Kepemimpinan & Kerja Sama", title: "Siswa Paling Aktif Berorganisasi", desc: "Aktif di OSIS, Pramuka, atau ekstrakurikuler" },
+            { order: 36, groupName: "Sosial, Kepemimpinan & Kerja Sama", title: "Komunikator Terbaik", desc: "Mampu menjelaskan sesuatu dengan bahasa yang mudah dipahami" },
+            { order: 37, groupName: "Sosial, Kepemimpinan & Kerja Sama", title: "Siswa Paling Loyal", desc: "Setia kawan dalam kondisi apa pun" },
+            { order: 38, groupName: "Sosial, Kepemimpinan & Kerja Sama", title: "Siswa Paling Bisa Diandalkan", desc: "Selalu siap turun tangan saat kelas butuh bantuan" },
 
-            { id: "cat_39", group: 4, groupName: "Kebersihan, Kerapian & Gaya", title: "Siswa Paling Rapi Berpakaian", desc: "Seragam dan atribut selalu lengkap dan rapi" },
-            { id: "cat_40", group: 4, groupName: "Kebersihan, Kerapian & Gaya", title: "Siswa Paling Bersih & Wangi", desc: "Selalu menjaga kebersihan diri" },
-            { id: "cat_41", group: 4, groupName: "Kebersihan, Kerapian & Gaya", title: "Siswa Paling Peduli Lingkungan", desc: "Rajin membuang sampah pada tempatnya dan merawat tanaman" },
-            { id: "cat_42", group: 4, groupName: "Kebersihan, Kerapian & Gaya", title: "Siswa Paling Rajin Piket", desc: "Tidak pernah mangkir dari jadwal kebersihan kelas" },
-            { id: "cat_43", group: 4, groupName: "Kebersihan, Kerapian & Gaya", title: "Meja / Loker Paling Rapi", desc: "Area duduk selalu tertata bersih" },
-            { id: "cat_44", group: 4, groupName: "Kebersihan, Kerapian & Gaya", title: "Siswa Paling Fotogenik", desc: "Selalu tampil bagus saat difoto" },
-            { id: "cat_45", group: 4, groupName: "Kebersihan, Kerapian & Gaya", title: "Siswa Paling Estetik", desc: "Barang-barang dan hasil karyanya selalu enak dipandang" },
-            { id: "cat_46", group: 4, groupName: "Kebersihan, Kerapian & Gaya", title: "Siswa dengan Senyum Terbaik", desc: "Murah senyum kepada semua orang" },
+            { order: 39, groupName: "Kebersihan, Kerapian & Gaya", title: "Siswa Paling Rapi Berpakaian", desc: "Seragam dan atribut selalu lengkap dan rapi" },
+            { order: 40, groupName: "Kebersihan, Kerapian & Gaya", title: "Siswa Paling Bersih & Wangi", desc: "Selalu menjaga kebersihan diri" },
+            { order: 41, groupName: "Kebersihan, Kerapian & Gaya", title: "Siswa Paling Peduli Lingkungan", desc: "Rajin membuang sampah pada tempatnya dan merawat tanaman" },
+            { order: 42, groupName: "Kebersihan, Kerapian & Gaya", title: "Siswa Paling Rajin Piket", desc: "Tidak pernah mangkir dari jadwal kebersihan kelas" },
+            { order: 43, groupName: "Kebersihan, Kerapian & Gaya", title: "Meja / Loker Paling Rapi", desc: "Area duduk selalu tertata bersih" },
+            { order: 44, groupName: "Kebersihan, Kerapian & Gaya", title: "Siswa Paling Fotogenik", desc: "Selalu tampil bagus saat difoto" },
+            { order: 45, groupName: "Kebersihan, Kerapian & Gaya", title: "Siswa Paling Estetik", desc: "Barang-barang dan hasil karyanya selalu enak dipandang" },
+            { order: 46, groupName: "Kebersihan, Kerapian & Gaya", title: "Siswa dengan Senyum Terbaik", desc: "Murah senyum kepada semua orang" },
 
-            { id: "cat_47", group: 5, groupName: "Bakat, Hobi & Hiburan / Fun Awards", title: "Siswa Paling Kocak / Mood Booster Kelas", desc: "Selalu berhasil mencairkan suasana" },
-            { id: "cat_48", group: 5, groupName: "Bakat, Hobi & Hiburan / Fun Awards", title: "Seniman / Pelukis Terbaik", desc: "Bakat menggambar dan mewarnai terbaik" },
-            { id: "cat_49", group: 5, groupName: "Bakat, Hobi & Hiburan / Fun Awards", title: "Penyanyi / Musisi Terbaik", desc: "Bakat tarik suara atau alat musik terbaik" },
-            { id: "cat_50", group: 5, groupName: "Bakat, Hobi & Hiburan / Fun Awards", title: "Atlet Terbaik", desc: "Paling unggul di bidang olahraga" },
-            { id: "cat_51", group: 5, groupName: "Bakat, Hobi & Hiburan / Fun Awards", title: "Pembicara / Orator Terbaik", desc: "Paling jago pidato, puisi, atau presentasi" },
-            { id: "cat_52", group: 5, groupName: "Bakat, Hobi & Hiburan / Fun Awards", title: "Penulis / Pendongeng Terbaik", desc: "Paling pandai merangkai cerita" },
-            { id: "cat_53", group: 5, groupName: "Bakat, Hobi & Hiburan / Fun Awards", title: "Siswa Paling Energik", desc: "Selalu bersemangat dari pagi hingga jam pulang" },
-            { id: "cat_54", group: 5, groupName: "Bakat, Hobi & Hiburan / Fun Awards", title: "Siswa Paling Tenang / Kalem", desc: "Tidak banyak bicara tetapi selalu fokus" },
-            { id: "cat_55", group: 5, groupName: "Bakat, Hobi & Hiburan / Fun Awards", title: "Siswa Paling Up-to-Date", desc: "Selalu tahu tren atau berita terbaru" },
-            { id: "cat_56", group: 5, groupName: "Bakat, Hobi & Hiburan / Fun Awards", title: "Siswa Teladan Keseluruhan (Best of the Best)", desc: "Perwakilan terbaik dari seluruh aspek" }
+            { order: 47, groupName: "Bakat, Hobi & Hiburan / Fun Awards", title: "Siswa Paling Kocak / Mood Booster Kelas", desc: "Selalu berhasil mencairkan suasana" },
+            { order: 48, groupName: "Bakat, Hobi & Hiburan / Fun Awards", title: "Seniman / Pelukis Terbaik", desc: "Bakat menggambar dan mewarnai terbaik" },
+            { order: 49, groupName: "Bakat, Hobi & Hiburan / Fun Awards", title: "Penyanyi / Musisi Terbaik", desc: "Bakat tarik suara atau alat musik terbaik" },
+            { order: 50, groupName: "Bakat, Hobi & Hiburan / Fun Awards", title: "Atlet Terbaik", desc: "Paling unggul di bidang olahraga" },
+            { order: 51, groupName: "Bakat, Hobi & Hiburan / Fun Awards", title: "Pembicara / Orator Terbaik", desc: "Paling jago pidato, puisi, atau presentasi" },
+            { order: 52, groupName: "Bakat, Hobi & Hiburan / Fun Awards", title: "Penulis / Pendongeng Terbaik", desc: "Paling pandai merangkai cerita" },
+            { order: 53, groupName: "Bakat, Hobi & Hiburan / Fun Awards", title: "Siswa Paling Energik", desc: "Selalu bersemangat dari pagi hingga jam pulang" },
+            { order: 54, groupName: "Bakat, Hobi & Hiburan / Fun Awards", title: "Siswa Paling Tenang / Kalem", desc: "Tidak banyak bicara tetapi selalu fokus" },
+            { order: 55, groupName: "Bakat, Hobi & Hiburan / Fun Awards", title: "Siswa Paling Up-to-Date", desc: "Selalu tahu tren atau berita terbaru" },
+            { order: 56, groupName: "Bakat, Hobi & Hiburan / Fun Awards", title: "Siswa Teladan Keseluruhan (Best of the Best)", desc: "Perwakilan terbaik dari seluruh aspek" }
         ];
 
         let db = null;
 
         let appSettings = {
+            eventTitle: 'Malam Apresiasi Kelas 6',
             isOpen: true,
             preventSelfVote: true,
-            adminPassword: 'panitia2026'
+            adminPassword: 'panitia2026',
+            categoriesInitialized: false
         };
 
-        let studentsList = [];
+        let categoriesList = []; // Dinamis dari Firestore 'categories'
+        let studentsList = [];   // Dinamis dari Firestore 'students'
         let draftsMap = {};
         let submittedBallots = [];
 
@@ -618,6 +762,7 @@
         let saveDraftTimeout = null;
         let isAdminAuthenticated = false;
 
+        // 1. INISIALISASI FIREBASE CLOUD FIRESTORE
         async function initFirebase() {
             try {
                 const app = initializeApp(firebaseConfig);
@@ -631,6 +776,11 @@
                     await setDoc(settingsRef, appSettings);
                 }
 
+                // Inisialisasi templat 56 kategori default jika belum pernah diinisialisasi
+                if (!appSettings.categoriesInitialized) {
+                    await seedDefaultCategories();
+                }
+
                 updateCloudStatus(true, "Online (Cloud Terhubung)");
                 syncSettingsToUI();
                 setupRealtimeListeners();
@@ -639,6 +789,21 @@
                 updateCloudStatus(false, "Offline (Gagal Konek)");
                 showToast("Gagal terhubung ke Cloud Firestore. Pastikan Firestore Rules dalam Test Mode.", "error");
             }
+        }
+
+        async function seedDefaultCategories() {
+            if (!db) return;
+            for (let i = 0; i < DEFAULT_CATEGORIES.length; i++) {
+                const c = DEFAULT_CATEGORIES[i];
+                const catId = `cat_${String(i + 1).padStart(2, '0')}`;
+                await setDoc(doc(db, 'categories', catId), {
+                    order: c.order,
+                    groupName: c.groupName,
+                    title: c.title,
+                    desc: c.desc
+                });
+            }
+            await setDoc(doc(db, 'settings', 'config'), { categoriesInitialized: true }, { merge: true });
         }
 
         function updateCloudStatus(connected, text) {
@@ -658,21 +823,46 @@
             }
         }
 
+        // 2. REALTIME LISTENERS KE KOLEKSI FIRESTORE
         function setupRealtimeListeners() {
             if (!db) return;
 
-            const settingsRef = doc(db, 'settings', 'config');
-            onSnapshot(settingsRef, (docSnap) => {
+            // Listener 1: Pengaturan Aplikasi
+            onSnapshot(doc(db, 'settings', 'config'), (docSnap) => {
                 if (docSnap.exists()) {
                     appSettings = { ...appSettings, ...docSnap.data() };
                     syncSettingsToUI();
                 }
-            }, (error) => {
-                console.error("Error listening settings:", error);
             });
 
-            const studentsCol = collection(db, 'students');
-            onSnapshot(studentsCol, (snapshot) => {
+            // Listener 2: Daftar Kategori Dinamis
+            onSnapshot(collection(db, 'categories'), (snapshot) => {
+                const list = [];
+                snapshot.forEach(docSnap => {
+                    list.push({ id: docSnap.id, ...docSnap.data() });
+                });
+                list.sort((a, b) => (a.order || 0) - (b.order || 0));
+                categoriesList = list;
+
+                updateDynamicCountsUI();
+                renderAdminCategoriesTable();
+                renderAdminStudentsTable();
+                renderWinnersTable();
+
+                if (activeStudent) {
+                    // Bersihkan draft jika ada kategori yang dihapus oleh panitia
+                    const validCatIds = new Set(categoriesList.map(c => c.id));
+                    for (const k in currentDraft) {
+                        if (!validCatIds.has(k)) delete currentDraft[k];
+                    }
+                    updateGroupFilterDropdown();
+                    renderVotingCategories();
+                    updateVotingProgress();
+                }
+            });
+
+            // Listener 3: Daftar Siswa & Status Token
+            onSnapshot(collection(db, 'students'), (snapshot) => {
                 const list = [];
                 snapshot.forEach(docSnap => {
                     const data = docSnap.data();
@@ -686,45 +876,94 @@
                     const updated = studentsList.find(s => s.id === activeStudent.id);
                     if (updated) {
                         activeStudent = updated;
-                        if (updated.submitted) {
-                            showSubmittedView();
-                        }
+                        if (updated.submitted) showSubmittedView();
                     }
                 }
 
-                updateAdminStats();
+                updateDynamicCountsUI();
                 renderAdminStudentsTable();
                 renderWinnersTable();
-            }, (error) => {
-                console.error("Error listening students:", error);
             });
 
-            const draftsCol = collection(db, 'drafts');
-            onSnapshot(draftsCol, (snapshot) => {
+            // Listener 4: Drafts Lintas Perangkat
+            onSnapshot(collection(db, 'drafts'), (snapshot) => {
                 const map = {};
                 snapshot.forEach(docSnap => {
                     map[docSnap.id] = docSnap.data().choices || {};
                 });
                 draftsMap = map;
                 renderAdminStudentsTable();
-            }, (error) => {
-                console.error("Error listening drafts:", error);
             });
 
-            const ballotsCol = collection(db, 'ballots');
-            onSnapshot(ballotsCol, (snapshot) => {
+            // Listener 5: Kotak Suara Rahasia
+            onSnapshot(collection(db, 'ballots'), (snapshot) => {
                 const list = [];
                 snapshot.forEach(docSnap => {
                     list.push({ id: docSnap.id, ...docSnap.data() });
                 });
                 submittedBallots = list;
                 renderWinnersTable();
-            }, (error) => {
-                console.error("Error listening ballots:", error);
             });
         }
 
+        function updateDynamicCountsUI() {
+            const totalCats = categoriesList.length;
+            const totalStus = studentsList.length;
+            const votedStus = studentsList.filter(s => s.submitted).length;
+
+            const loginCatEl = document.getElementById('loginCatCount');
+            if (loginCatEl) loginCatEl.textContent = totalCats;
+
+            const progTotalEl = document.getElementById('progressTotalCats');
+            if (progTotalEl) progTotalEl.textContent = totalCats;
+
+            const subCatEl = document.getElementById('submittedCatCount');
+            if (subCatEl) subCatEl.textContent = totalCats;
+
+            const statStuEl = document.getElementById('statTotalStudents');
+            if (statStuEl) statStuEl.textContent = totalStus;
+
+            const statCatEl = document.getElementById('statTotalCategories');
+            if (statCatEl) statCatEl.textContent = totalCats;
+
+            const statVotedEl = document.getElementById('statVotedCount');
+            if (statVotedEl) statVotedEl.textContent = votedStus;
+
+            const statPendEl = document.getElementById('statPendingCount');
+            if (statPendEl) statPendEl.textContent = totalStus - votedStus;
+
+            const catLabelEl = document.getElementById('adminCatCountLabel');
+            if (catLabelEl) catLabelEl.textContent = totalCats;
+
+            // Tampilkan catatan rasio jika jumlah siswa != jumlah kategori
+            const ratioBanner = document.getElementById('ratioMismatchBanner');
+            const ratioText = document.getElementById('ratioMismatchText');
+            if (ratioBanner && ratioText && totalStus > 0 && totalCats > 0) {
+                if (totalStus !== totalCats) {
+                    ratioBanner.classList.remove('hidden');
+                    if (totalStus > totalCats) {
+                        ratioText.innerHTML = `<strong>Catatan Jumlah Dinamis (${totalStus} Siswa vs ${totalCats} Kategori):</strong> Karena jumlah siswa lebih banyak daripada kategori, seluruh <strong>${totalCats} kategori</strong> terisi oleh ${totalCats} siswa berbeda dengan skor tertinggi (tanpa nama ganda), dan ${totalStus - totalCats} siswa tidak mendapatkan kategori.`;
+                    } else {
+                        ratioText.innerHTML = `<strong>Catatan Jumlah Dinamis (${totalStus} Siswa vs ${totalCats} Kategori):</strong> Karena jumlah siswa lebih sedikit daripada kategori, algoritma tetap menjaga aturan <strong>1 siswa maksimal 1 kategori</strong> (tanpa nama ganda) untuk ${totalStus} kategori dengan suara tertinggi, sementara ${totalCats - totalStus} kategori sisanya belum memiliki penerima.`;
+                    }
+                } else {
+                    ratioBanner.classList.add('hidden');
+                }
+            }
+        }
+
         function syncSettingsToUI() {
+            const title = appSettings.eventTitle || 'Malam Apresiasi Kelas 6';
+            document.getElementById('headerEventTitle').textContent = title;
+            document.getElementById('loginEventSubtitle').textContent = title;
+            document.getElementById('submittedEventTitle').textContent = title;
+            document.getElementById('adminHeaderTitle').textContent = `Dashboard ${title}`;
+            document.getElementById('printAnnouncementTitle').textContent = `Daftar Pemenang ${title}`;
+            document.getElementById('footerEventTitle').textContent = title;
+
+            const titleInput = document.getElementById('eventTitleInput');
+            if (titleInput && document.activeElement !== titleInput) titleInput.value = title;
+
             const toggleOpen = document.getElementById('toggleVotingOpen');
             const toggleSelf = document.getElementById('togglePreventSelfVote');
             const passInput = document.getElementById('adminPasswordInput');
@@ -733,9 +972,7 @@
 
             if (toggleOpen) toggleOpen.checked = appSettings.isOpen;
             if (toggleSelf) toggleSelf.checked = appSettings.preventSelfVote;
-            if (passInput && document.activeElement !== passInput) {
-                passInput.value = appSettings.adminPassword;
-            }
+            if (passInput && document.activeElement !== passInput) passInput.value = appSettings.adminPassword;
 
             if (!appSettings.isOpen) {
                 closedBanner.classList.remove('hidden');
@@ -756,11 +993,10 @@
                 }
             }
 
-            if (activeStudent) {
-                renderVotingCategories();
-            }
+            if (activeStudent) renderVotingCategories();
         }
 
+        // 3. NAVIGASI HALAMAN
         window.switchView = function(viewName) {
             document.getElementById('viewLogin').classList.add('hidden');
             document.getElementById('viewVoting').classList.add('hidden');
@@ -775,6 +1011,7 @@
                 navAdmin.className = "px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-gold-500 text-navy-950 shadow transition flex items-center gap-1.5";
                 navStudent.className = "px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium bg-navy-800 hover:bg-slate-800 text-slate-300 border border-slate-700 transition";
                 renderAdminStudentsTable();
+                renderAdminCategoriesTable();
                 renderWinnersTable();
             } else {
                 navStudent.className = "px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-gold-500 text-navy-950 shadow transition";
@@ -791,6 +1028,7 @@
             lucide.createIcons();
         };
 
+        // 4. LOGIKA LOGIN & VOTING SISWA
         window.handleStudentLogin = async function(e) {
             e.preventDefault();
             if (!db) {
@@ -803,6 +1041,10 @@
             }
             if (studentsList.length === 0) {
                 showToast("Daftar siswa belum diisi oleh panitia.", "error");
+                return;
+            }
+            if (categoriesList.length === 0) {
+                showToast("Daftar kategori belum diisi oleh panitia.", "error");
                 return;
             }
 
@@ -831,21 +1073,23 @@
                     currentDraft = {};
                 }
             } catch (err) {
-                console.error("Error loading draft:", err);
                 currentDraft = draftsMap[found.token.toUpperCase()] ? { ...draftsMap[found.token.toUpperCase()] } : {};
             }
-            
-            if (appSettings.preventSelfVote) {
-                for (const catId in currentDraft) {
-                    if (currentDraft[catId] === activeStudent.id) {
-                        delete currentDraft[catId];
-                    }
+
+            const validCatIds = new Set(categoriesList.map(c => c.id));
+            const validStuIds = new Set(studentsList.map(s => s.id));
+            for (const catId in currentDraft) {
+                if (!validCatIds.has(catId) || !validStuIds.has(currentDraft[catId])) {
+                    delete currentDraft[catId];
+                } else if (appSettings.preventSelfVote && currentDraft[catId] === activeStudent.id) {
+                    delete currentDraft[catId];
                 }
             }
 
             document.getElementById('voterTokenBadge').textContent = `PIN: ${found.token}`;
             document.getElementById('voterNameDisplay').textContent = found.name;
 
+            updateGroupFilterDropdown();
             renderVotingCategories();
             updateVotingProgress();
             switchView('voting');
@@ -865,32 +1109,54 @@
             switchView('submitted');
         }
 
+        function updateGroupFilterDropdown() {
+            const select = document.getElementById('groupFilterSelect');
+            if (!select) return;
+            const currentVal = select.value;
+            const uniqueGroups = [...new Set(categoriesList.map(c => c.groupName || 'Umum'))];
+
+            let html = `
+                <option value="all">Semua Grup (${categoriesList.length} Kategori)</option>
+                <option value="unfilled">Belum Diisi Saja</option>
+            `;
+            uniqueGroups.forEach((grpName, idx) => {
+                html += `<option value="${grpName}">${idx + 1}. ${grpName}</option>`;
+            });
+            select.innerHTML = html;
+            if ([...select.options].some(o => o.value === currentVal)) {
+                select.value = currentVal;
+            }
+        }
+
         function renderVotingCategories() {
             const container = document.getElementById('categoriesContainer');
             const searchQuery = document.getElementById('categorySearchInput').value.toLowerCase().trim();
             const groupFilter = document.getElementById('groupFilterSelect').value;
 
             const selectedStudentIds = new Set(Object.values(currentDraft).filter(Boolean));
+            const uniqueGroups = [...new Set(categoriesList.map(c => c.groupName || 'Umum'))];
 
-            const groups = [
-                { id: 1, title: "1. Kategori Akademik & Kecerdasan", icon: "graduation-cap", color: "text-blue-600 bg-blue-50 border-blue-200" },
-                { id: 2, title: "2. Kategori Sikap, Karakter & Kepribadian", icon: "heart-handshake", color: "text-emerald-600 bg-emerald-50 border-emerald-200" },
-                { id: 3, title: "3. Kategori Sosial, Kepemimpinan & Kerja Sama", icon: "users", color: "text-amber-600 bg-amber-50 border-amber-200" },
-                { id: 4, title: "4. Kategori Kebersihan, Kerapian & Gaya", icon: "sparkles", color: "text-purple-600 bg-purple-50 border-purple-200" },
-                { id: 5, title: "5. Kategori Bakat, Hobi & Hiburan / Fun Awards", icon: "trophy", color: "text-rose-600 bg-rose-50 border-rose-200" }
+            const groupColorPalette = [
+                "text-blue-600 bg-blue-50 border-blue-200",
+                "text-emerald-600 bg-emerald-50 border-emerald-200",
+                "text-amber-600 bg-amber-50 border-amber-200",
+                "text-purple-600 bg-purple-50 border-purple-200",
+                "text-rose-600 bg-rose-50 border-rose-200",
+                "text-cyan-600 bg-cyan-50 border-cyan-200"
             ];
 
             let html = '';
 
-            groups.forEach(grp => {
-                if (groupFilter !== 'all' && groupFilter !== 'unfilled' && String(grp.id) !== groupFilter) {
+            uniqueGroups.forEach((grpName, gIdx) => {
+                if (groupFilter !== 'all' && groupFilter !== 'unfilled' && grpName !== groupFilter) {
                     return;
                 }
 
-                const grpCats = CATEGORIES_DATA.filter(c => {
-                    if (c.group !== grp.id) return false;
+                const grpCats = categoriesList.filter(c => {
+                    const cGrp = c.groupName || 'Umum';
+                    if (cGrp !== grpName) return false;
                     if (groupFilter === 'unfilled' && currentDraft[c.id]) return false;
-                    if (searchQuery && !c.title.toLowerCase().includes(searchQuery) && !c.desc.toLowerCase().includes(searchQuery)) {
+                    if (searchQuery && !c.title.toLowerCase().includes(searchQuery) && !(c.desc || '').toLowerCase().includes(searchQuery)) {
                         return false;
                     }
                     return true;
@@ -898,18 +1164,20 @@
 
                 if (grpCats.length === 0) return;
 
+                const colorClass = groupColorPalette[gIdx % groupColorPalette.length];
+
                 html += `
                 <div class="space-y-3">
-                    <div class="flex items-center gap-2.5 px-4 py-2.5 rounded-2xl border ${grp.color} font-bold text-sm sm:text-base">
-                        <i data-lucide="${grp.icon}" class="w-5 h-5 shrink-0"></i>
-                        <span>${grp.title}</span>
+                    <div class="flex items-center gap-2.5 px-4 py-2.5 rounded-2xl border ${colorClass} font-bold text-sm sm:text-base">
+                        <i data-lucide="award" class="w-5 h-5 shrink-0"></i>
+                        <span>${gIdx + 1}. ${grpName}</span>
                         <span class="ml-auto text-xs font-semibold opacity-80">${grpCats.length} Kategori</span>
                     </div>
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
                 `;
 
                 grpCats.forEach((cat) => {
-                    const globalNumber = CATEGORIES_DATA.findIndex(item => item.id === cat.id) + 1;
+                    const globalNumber = categoriesList.findIndex(item => item.id === cat.id) + 1;
                     const chosenStudentId = currentDraft[cat.id] || "";
                     const isFilled = Boolean(chosenStudentId);
 
@@ -938,7 +1206,7 @@
                                 }
                             </div>
                             <h3 class="font-bold text-slate-900 text-sm sm:text-base mt-1.5">${cat.title}</h3>
-                            <p class="text-xs text-slate-500 mt-0.5 leading-relaxed">${cat.desc}</p>
+                            ${cat.desc ? `<p class="text-xs text-slate-500 mt-0.5 leading-relaxed">${cat.desc}</p>` : ''}
                         </div>
 
                         <div class="pt-1">
@@ -988,24 +1256,31 @@
             triggerAutoSaveDraft();
         };
 
+        // Hitung batas maksimal kategori yang wajib diisi siswa
+        function getRequiredVoteTarget() {
+            const totalCats = categoriesList.length;
+            const eligibleStudents = appSettings.preventSelfVote
+                ? Math.max(0, studentsList.length - 1)
+                : studentsList.length;
+            return Math.min(totalCats, eligibleStudents);
+        }
+
         function updateVotingProgress() {
             const filledCount = Object.keys(currentDraft).length;
-            const total = CATEGORIES_DATA.length;
-            const pct = Math.round((filledCount / total) * 100);
+            const totalCats = categoriesList.length;
+            const target = getRequiredVoteTarget();
+            const pct = totalCats > 0 ? Math.min(100, Math.round((filledCount / target) * 100)) : 0;
 
             document.getElementById('progressCount').textContent = filledCount;
+            document.getElementById('progressTotalCats').textContent = totalCats;
             document.getElementById('progressBarFill').style.width = `${pct}%`;
 
-            const submitBtn = document.getElementById('btnSubmitFinalVote');
             const hintText = document.getElementById('submitHintText');
-
-            if (filledCount === total) {
-                submitBtn.disabled = false;
-                hintText.innerHTML = `<span class="text-emerald-700 font-bold">Semua 56 kategori sudah terisi!</span> Klik kirim untuk mengunci suara rahasiamu.`;
+            if (filledCount >= target && target > 0) {
+                hintText.innerHTML = `<span class="text-emerald-700 font-bold">Semua kategori yang tersedia sudah terisi!</span> Klik kirim untuk mengunci suara rahasiamu.`;
             } else {
-                submitBtn.disabled = false;
-                const sisa = total - filledCount;
-                hintText.innerHTML = `Kurang <strong>${sisa} kategori</strong> lagi. Semua kategori wajib diisi dengan nama berbeda.`;
+                const sisa = Math.max(0, target - filledCount);
+                hintText.innerHTML = `Kurang <strong>${sisa} kategori</strong> lagi. Setiap kategori wajib diisi dengan nama teman yang berbeda.`;
             }
         }
 
@@ -1026,7 +1301,6 @@
                     indicator.innerHTML = `<i data-lucide="cloud-check" class="w-3.5 h-3.5 text-emerald-600"></i> Tersimpan otomatis`;
                     lucide.createIcons();
                 } catch (err) {
-                    console.error("Auto-save error:", err);
                     indicator.innerHTML = `<i data-lucide="cloud-off" class="w-3.5 h-3.5 text-rose-500"></i> Gagal simpan`;
                     lucide.createIcons();
                 }
@@ -1035,17 +1309,19 @@
 
         window.confirmSubmitVote = function() {
             const filledCount = Object.keys(currentDraft).length;
-            if (filledCount < CATEGORIES_DATA.length) {
-                const missing = CATEGORIES_DATA.find(c => !currentDraft[c.id]);
-                showToast(`Masih ada ${CATEGORIES_DATA.length - filledCount} kategori belum diisi (Contoh: ${missing.title}).`, "error");
+            const target = getRequiredVoteTarget();
+
+            if (filledCount < target) {
+                const missing = categoriesList.find(c => !currentDraft[c.id]);
+                showToast(`Masih ada ${target - filledCount} kategori belum diisi${missing ? ` (Contoh: ${missing.title})` : ''}.`, "error");
                 document.getElementById('groupFilterSelect').value = 'unfilled';
                 renderVotingCategories();
                 return;
             }
 
             const uniqueStudents = new Set(Object.values(currentDraft));
-            if (uniqueStudents.size !== CATEGORIES_DATA.length) {
-                showToast("Terdeteksi nama ganda. Pastikan 56 kategori diisi 56 nama berbeda.", "error");
+            if (uniqueStudents.size !== filledCount) {
+                showToast("Terdeteksi nama ganda. Pastikan setiap kategori diisi nama yang berbeda.", "error");
                 return;
             }
 
@@ -1062,20 +1338,17 @@
             if (!db || !activeStudent) return;
             try {
                 const anonymousBallotId = `ballot_${crypto.randomUUID()}`;
-                const ballotRef = doc(db, 'ballots', anonymousBallotId);
-                await setDoc(ballotRef, {
+                await setDoc(doc(db, 'ballots', anonymousBallotId), {
                     choices: currentDraft,
                     submittedAt: new Date().toISOString()
                 });
 
-                const stuRef = doc(db, 'students', activeStudent.id);
-                await updateDoc(stuRef, {
+                await updateDoc(doc(db, 'students', activeStudent.id), {
                     submitted: true,
                     submittedAt: new Date().toISOString()
                 });
 
-                const draftRef = doc(db, 'drafts', activeStudent.token.toUpperCase());
-                await deleteDoc(draftRef);
+                await deleteDoc(doc(db, 'drafts', activeStudent.token.toUpperCase())).catch(() => {});
 
                 showToast("Suara rahasia berhasil dikirim!", "success");
                 showSubmittedView();
@@ -1085,6 +1358,7 @@
             }
         }
 
+        // 5. LOGIKA DASHBOARD PANITIA
         window.openAdminAuth = function() {
             if (isAdminAuthenticated) {
                 switchView('admin');
@@ -1115,41 +1389,39 @@
         };
 
         window.switchAdminTab = function(tabName) {
-            document.getElementById('adminTabWinners').classList.add('hidden');
-            document.getElementById('adminTabStudents').classList.add('hidden');
-            document.getElementById('adminTabSettings').classList.add('hidden');
+            ['adminTabStudents', 'adminTabCategories', 'adminTabWinners', 'adminTabSettings'].forEach(id => {
+                document.getElementById(id).classList.add('hidden');
+            });
 
             document.querySelectorAll('.admin-tab-btn').forEach(btn => {
                 btn.className = "admin-tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold bg-white text-slate-600 hover:bg-slate-100 border border-slate-200 flex items-center gap-2 shrink-0";
             });
 
+            const activeBtnClass = "admin-tab-btn px-4 py-2.5 rounded-xl text-sm font-bold bg-navy-900 text-gold-300 shadow flex items-center gap-2 shrink-0";
+
             if (tabName === 'students') {
                 document.getElementById('adminTabStudents').classList.remove('hidden');
-                document.getElementById('tabBtnStudents').className = "admin-tab-btn px-4 py-2.5 rounded-xl text-sm font-bold bg-navy-900 text-gold-300 shadow flex items-center gap-2 shrink-0";
+                document.getElementById('tabBtnStudents').className = activeBtnClass;
                 if (studentsList.length > 0 && !document.getElementById('bulkStudentsTextarea').value.trim()) {
                     document.getElementById('bulkStudentsTextarea').value = studentsList.map(s => s.name).join('\n');
                 }
+            } else if (tabName === 'categories') {
+                document.getElementById('adminTabCategories').classList.remove('hidden');
+                document.getElementById('tabBtnCategories').className = activeBtnClass;
+                renderAdminCategoriesTable();
             } else if (tabName === 'winners') {
                 document.getElementById('adminTabWinners').classList.remove('hidden');
-                document.getElementById('tabBtnWinners').className = "admin-tab-btn px-4 py-2.5 rounded-xl text-sm font-bold bg-navy-900 text-gold-300 shadow flex items-center gap-2 shrink-0";
+                document.getElementById('tabBtnWinners').className = activeBtnClass;
+                renderWinnersTable();
             } else if (tabName === 'settings') {
                 document.getElementById('adminTabSettings').classList.remove('hidden');
-                document.getElementById('tabBtnSettings').className = "admin-tab-btn px-4 py-2.5 rounded-xl text-sm font-bold bg-navy-900 text-gold-300 shadow flex items-center gap-2 shrink-0";
+                document.getElementById('tabBtnSettings').className = activeBtnClass;
             }
             lucide.createIcons();
         };
 
-        function updateAdminStats() {
-            const total = studentsList.length;
-            const voted = studentsList.filter(s => s.submitted).length;
-            const pending = total - voted;
-
-            document.getElementById('statTotalStudents').textContent = total;
-            document.getElementById('statVotedCount').textContent = voted;
-            document.getElementById('statPendingCount').textContent = pending;
-        }
-
-        window.fillSample56Students = function() {
+        // 6. KELOLA SISWA (FLEKSIBEL N SISWA)
+        window.fillSampleStudents = function() {
             const firstNames = ["Ahmad", "Aisyah", "Budi", "Citra", "Dimas", "Eka", "Fajar", "Gita", "Hendra", "Indah", "Joko", "Kartika", "Lukman", "Maya"];
             const lastNames = ["Pratama", "Putri", "Santoso", "Lestari", "Saputra", "Wijaya", "Kusuma", "Nugroho"];
             const names = [];
@@ -1172,21 +1444,17 @@
                 showToast("Masukkan minimal 1 nama siswa.", "error");
                 return;
             }
-            if (lines.length > 56) {
-                showToast(`Jumlah siswa terdeteksi ${lines.length}. Maksimal adalah 56 siswa.`, "error");
-                return;
-            }
 
             showCustomConfirm(
                 `Simpan ${lines.length} Siswa & Generate PIN?`,
-                "Sistem akan membuat daftar siswa beserta kode PIN unik baru. (Data voting sebelumnya akan di-reset agar sinkron).",
+                `Sistem akan membuat daftar untuk ${lines.length} siswa beserta kode PIN unik baru. (Data voting sebelumnya akan di-reset agar sinkron).`,
                 async () => {
-                    await executeBulkImport(lines);
+                    await executeBulkImportStudents(lines);
                 }
             );
         };
 
-        async function executeBulkImport(names) {
+        async function executeBulkImportStudents(names) {
             if (!db) return;
             try {
                 for (const oldStu of studentsList) {
@@ -1206,7 +1474,7 @@
                     } while (usedTokens.has(pin));
                     usedTokens.add(pin);
 
-                    const stuId = `stu_${String(i + 1).padStart(2, '0')}`;
+                    const stuId = `stu_${String(i + 1).padStart(3, '0')}`;
                     await setDoc(doc(db, 'students', stuId), {
                         order: i + 1,
                         name: names[i],
@@ -1226,13 +1494,14 @@
             const tbody = document.getElementById('adminStudentsTableBody');
             if (!tbody) return;
             const query = (document.getElementById('adminStudentSearch')?.value || '').toLowerCase().trim();
+            const totalCats = categoriesList.length;
 
             const filtered = studentsList.filter(s => 
                 s.name.toLowerCase().includes(query) || s.token.toLowerCase().includes(query)
             );
 
             if (filtered.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-slate-400 text-sm">Belum ada data siswa. Silakan tempel daftar 56 siswa di kotak input di atas.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-slate-400 text-sm">Belum ada data siswa. Silakan tempel daftar nama siswa di kotak input di atas.</td></tr>`;
                 return;
             }
 
@@ -1244,7 +1513,7 @@
                 if (stu.submitted) {
                     statusBadge = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 text-xs font-bold"><i data-lucide="check-circle-2" class="w-3 h-3"></i> Sudah Final</span>`;
                 } else if (draftCount > 0) {
-                    statusBadge = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-blue-100 text-blue-700 text-xs font-semibold"><i data-lucide="edit-3" class="w-3 h-3"></i> Mengisi Draft (${draftCount}/56)</span>`;
+                    statusBadge = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-blue-100 text-blue-700 text-xs font-semibold"><i data-lucide="edit-3" class="w-3 h-3"></i> Mengisi Draft (${draftCount}/${totalCats})</span>`;
                 } else {
                     statusBadge = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-100 text-amber-700 text-xs font-semibold"><i data-lucide="clock" class="w-3 h-3"></i> Belum Mulai</span>`;
                 }
@@ -1270,7 +1539,8 @@
 
         window.copySingleToken = function(name, token) {
             const pageUrl = window.location.href.split('#')[0];
-            const waText = `Halo *${name}*! 🎓✨\n\nYuk ikut memilih teman-temanmu untuk *Malam Apresiasi Siswa Kelas 6*.\n\n🔗 Link Voting: ${pageUrl}\n🔑 Kode PIN Rahasiamu: *${token}*\n\n_Catatan: Pilihanmu 100% rahasia dan setiap teman hanya boleh dipilih 1 kali._`;
+            const eventTitle = appSettings.eventTitle || 'Malam Apresiasi Siswa Kelas 6';
+            const waText = `Halo *${name}*! 🎓✨\n\nYuk ikut memilih teman-temanmu untuk *${eventTitle}*.\n\n🔗 Link Voting: ${pageUrl}\n🔑 Kode PIN Rahasiamu: *${token}*\n\n_Catatan: Pilihanmu rahasia dan setiap teman hanya boleh dipilih 1 kali._`;
             copyToClipboard(waText);
             showToast(`Pesan WhatsApp & PIN untuk ${name} disalin!`, "success");
         };
@@ -1288,7 +1558,7 @@
             studentsList.forEach((s, i) => {
                 csv += `${i + 1},"${s.name}",${s.token},${s.submitted ? 'Sudah Final' : 'Belum'}\n`;
             });
-            downloadCSV(csv, "Daftar_PIN_Siswa_Kelas_6.csv");
+            downloadCSV(csv, "Daftar_PIN_Siswa.csv");
         };
 
         window.printPinCoupons = function() {
@@ -1299,6 +1569,7 @@
             const couponsContainer = document.getElementById('printCouponsArea');
             const printArea = document.getElementById('printArea');
             const pageUrl = window.location.href.split('#')[0];
+            const eventTitle = appSettings.eventTitle || 'Malam Apresiasi Kelas 6';
 
             printArea.id = 'printAreaInactive';
             couponsContainer.id = 'printArea';
@@ -1306,13 +1577,13 @@
 
             couponsContainer.innerHTML = `
                 <div class="mb-4 pb-2 border-b border-slate-300">
-                    <h2 class="font-bold text-lg">Kupon PIN Rahasia Siswa - Malam Apresiasi Kelas 6</h2>
+                    <h2 class="font-bold text-lg">Kupon PIN Rahasia Siswa - ${eventTitle}</h2>
                     <p class="text-xs text-slate-600">Gunting dan bagikan kepada masing-masing siswa. Link: ${pageUrl}</p>
                 </div>
                 <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
                     ${studentsList.map(s => `
                         <div class="border-2 border-dashed border-slate-400 rounded-xl p-3 text-center">
-                            <div class="text-[10px] uppercase tracking-wider text-slate-500 font-bold">Malam Apresiasi Kelas 6</div>
+                            <div class="text-[10px] uppercase tracking-wider text-slate-500 font-bold">${eventTitle}</div>
                             <div class="font-bold text-sm text-slate-900 mt-1 truncate">${s.name}</div>
                             <div class="my-1.5 py-1 px-2 bg-slate-100 rounded font-mono font-bold text-base tracking-widest border border-slate-300">${s.token}</div>
                             <div class="text-[10px] text-slate-500">Jaga kerahasiaan PIN ini</div>
@@ -1330,14 +1601,216 @@
             }, 500);
         };
 
+        // 7. KELOLA KATEGORI DINAMIS (TAMBAH, EDIT, HAPUS, IMPORT MASSAL)
+        function updateGroupsDatalist() {
+            const datalist = document.getElementById('existingGroupsList');
+            if (!datalist) return;
+            const uniqueGroups = [...new Set(categoriesList.map(c => c.groupName || 'Umum'))];
+            datalist.innerHTML = uniqueGroups.map(g => `<option value="${g}">`).join('');
+        }
+
+        window.renderAdminCategoriesTable = function() {
+            updateGroupsDatalist();
+            const tbody = document.getElementById('adminCategoriesTableBody');
+            if (!tbody) return;
+
+            const query = (document.getElementById('adminCategorySearch')?.value || '').toLowerCase().trim();
+            const filtered = categoriesList.filter(c =>
+                c.title.toLowerCase().includes(query) ||
+                (c.groupName || '').toLowerCase().includes(query) ||
+                (c.desc || '').toLowerCase().includes(query)
+            );
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-slate-400 text-sm">Belum ada kategori. Tambahkan kategori baru di atas.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map((cat, idx) => `
+                <tr class="hover:bg-slate-50 transition">
+                    <td class="py-3 px-4 text-center text-slate-500 font-medium">${idx + 1}</td>
+                    <td class="py-3 px-4 text-xs font-semibold text-slate-600">${cat.groupName || 'Umum'}</td>
+                    <td class="py-3 px-4 font-bold text-slate-900">${cat.title}</td>
+                    <td class="py-3 px-4 text-xs text-slate-500">${cat.desc || '-'}</td>
+                    <td class="py-3 px-4 text-right whitespace-nowrap">
+                        <button onclick="openEditCategoryModal('${cat.id}')" class="p-1.5 rounded-lg text-blue-600 hover:bg-blue-50 transition" title="Edit Kategori">
+                            <i data-lucide="pencil" class="w-4 h-4"></i>
+                        </button>
+                        <button onclick="confirmDeleteCategory('${cat.id}', '${cat.title.replace(/'/g, "\\'")}')" class="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50 transition" title="Hapus Kategori">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+            lucide.createIcons();
+        };
+
+        window.handleAddSingleCategory = async function(e) {
+            e.preventDefault();
+            if (!db) return;
+
+            const groupName = document.getElementById('newCatGroup').value.trim() || 'Umum';
+            const title = document.getElementById('newCatTitle').value.trim();
+            const desc = document.getElementById('newCatDesc').value.trim();
+
+            if (!title) return;
+
+            const maxOrder = categoriesList.reduce((max, c) => Math.max(max, c.order || 0), 0);
+            const catId = `cat_${Date.now()}`;
+
+            try {
+                await setDoc(doc(db, 'categories', catId), {
+                    order: maxOrder + 1,
+                    groupName,
+                    title,
+                    desc
+                });
+                document.getElementById('newCatTitle').value = '';
+                document.getElementById('newCatDesc').value = '';
+                showToast(`Kategori "${title}" ditambahkan!`, "success");
+            } catch (err) {
+                console.error(err);
+                showToast("Gagal menambahkan kategori.", "error");
+            }
+        };
+
+        window.openEditCategoryModal = function(catId) {
+            const cat = categoriesList.find(c => c.id === catId);
+            if (!cat) return;
+
+            document.getElementById('editCatId').value = cat.id;
+            document.getElementById('editCatGroup').value = cat.groupName || '';
+            document.getElementById('editCatTitle').value = cat.title || '';
+            document.getElementById('editCatDesc').value = cat.desc || '';
+
+            document.getElementById('editCategoryModal').classList.remove('hidden');
+            document.getElementById('editCategoryModal').classList.add('flex');
+        };
+
+        window.closeEditCategoryModal = function() {
+            document.getElementById('editCategoryModal').classList.add('hidden');
+            document.getElementById('editCategoryModal').classList.remove('flex');
+        };
+
+        window.handleSaveEditedCategory = async function(e) {
+            e.preventDefault();
+            if (!db) return;
+
+            const catId = document.getElementById('editCatId').value;
+            const groupName = document.getElementById('editCatGroup').value.trim() || 'Umum';
+            const title = document.getElementById('editCatTitle').value.trim();
+            const desc = document.getElementById('editCatDesc').value.trim();
+
+            try {
+                await updateDoc(doc(db, 'categories', catId), { groupName, title, desc });
+                closeEditCategoryModal();
+                showToast("Kategori berhasil diperbarui!", "success");
+            } catch (err) {
+                console.error(err);
+                showToast("Gagal memperbarui kategori.", "error");
+            }
+        };
+
+        window.confirmDeleteCategory = function(catId, title) {
+            showCustomConfirm(
+                `Hapus Kategori "${title}"?`,
+                "Kategori ini akan dihapus dari formulir voting siswa dan rekapitulasi.",
+                async () => {
+                    if (!db) return;
+                    try {
+                        await deleteDoc(doc(db, 'categories', catId));
+                        showToast(`Kategori "${title}" dihapus.`, "success");
+                    } catch (err) {
+                        console.error(err);
+                        showToast("Gagal menghapus kategori.", "error");
+                    }
+                }
+            );
+        };
+
+        window.handleBulkImportCategories = function() {
+            const rawText = document.getElementById('bulkCategoriesTextarea').value;
+            const lines = rawText.split('\n')
+                .map(line => line.replace(/^\d+[\.\)\-\s]+/, '').trim())
+                .filter(line => line.length > 0);
+
+            if (lines.length === 0) {
+                showToast("Masukkan minimal 1 kategori.", "error");
+                return;
+            }
+
+            showCustomConfirm(
+                `Ganti Semua dengan ${lines.length} Kategori Baru?`,
+                "Daftar kategori lama akan digantikan dengan daftar kategori baru ini.",
+                async () => {
+                    if (!db) return;
+                    try {
+                        for (const oldCat of categoriesList) {
+                            await deleteDoc(doc(db, 'categories', oldCat.id));
+                        }
+
+                        for (let i = 0; i < lines.length; i++) {
+                            const parts = lines[i].split('|').map(p => p.trim());
+                            let groupName = "Kategori Apresiasi";
+                            let title = parts[0];
+                            let desc = "";
+
+                            if (parts.length >= 3) {
+                                groupName = parts[0] || groupName;
+                                title = parts[1];
+                                desc = parts[2];
+                            } else if (parts.length === 2) {
+                                groupName = parts[0] || groupName;
+                                title = parts[1];
+                            }
+
+                            const catId = `cat_${String(i + 1).padStart(3, '0')}`;
+                            await setDoc(doc(db, 'categories', catId), {
+                                order: i + 1,
+                                groupName,
+                                title,
+                                desc
+                            });
+                        }
+
+                        document.getElementById('bulkCategoriesTextarea').value = '';
+                        showToast(`Berhasil menyimpan ${lines.length} kategori baru!`, "success");
+                    } catch (err) {
+                        console.error(err);
+                        showToast("Gagal mengimpor kategori.", "error");
+                    }
+                }
+            );
+        };
+
+        window.confirmRestoreDefault56Categories = function() {
+            showCustomConfirm(
+                "Pulihkan 56 Kategori Bawaan?",
+                "Kategori saat ini akan diganti kembali menjadi 56 kategori standar awal.",
+                async () => {
+                    if (!db) return;
+                    try {
+                        for (const oldCat of categoriesList) {
+                            await deleteDoc(doc(db, 'categories', oldCat.id));
+                        }
+                        await seedDefaultCategories();
+                        showToast("56 kategori bawaan berhasil dipulihkan!", "success");
+                    } catch (err) {
+                        console.error(err);
+                        showToast("Gagal memulihkan kategori.", "error");
+                    }
+                }
+            );
+        };
+
         window.printWinnersAnnouncement = function() {
             window.print();
         };
 
-        // 8. ALGORITMA PENENTU PEMENANG UNIK (HUNGARIAN ALGORITHM)
+        // 8. ALGORITMA PENENTU PEMENANG UNIK (HUNGARIAN ALGORITHM UNTUK N SISWA x M KATEGORI)
         function solveMaximumWeightMatching(weightMatrix) {
-            const n = weightMatrix.length;
-            const m = weightMatrix[0].length;
+            const n = weightMatrix.length;    // Jumlah siswa (N)
+            const m = weightMatrix[0].length; // Jumlah kategori (M)
             const size = Math.max(n, m);
 
             let maxVal = 0;
@@ -1417,16 +1890,16 @@
 
         function computeUniqueWinners() {
             const numStudents = studentsList.length;
-            const numCats = CATEGORIES_DATA.length;
+            const numCats = categoriesList.length;
 
-            if (numStudents === 0) return [];
+            if (numStudents === 0 || numCats === 0) return [];
 
             const voteMatrix = Array.from({ length: numStudents }, () => new Array(numCats).fill(0));
             const studentIndexMap = new Map();
             studentsList.forEach((s, idx) => studentIndexMap.set(s.id, idx));
 
             const catIndexMap = new Map();
-            CATEGORIES_DATA.forEach((c, idx) => catIndexMap.set(c.id, idx));
+            categoriesList.forEach((c, idx) => catIndexMap.set(c.id, idx));
 
             submittedBallots.forEach(ballot => {
                 if (!ballot.choices) return;
@@ -1441,23 +1914,25 @@
 
             const assignment = solveMaximumWeightMatching(voteMatrix);
 
-            return CATEGORIES_DATA.map((cat, cIdx) => {
+            return categoriesList.map((cat, cIdx) => {
                 const sIdx = assignment[cIdx];
                 if (sIdx !== -1 && studentsList[sIdx]) {
                     return {
                         no: cIdx + 1,
                         category: cat.title,
-                        group: cat.groupName,
+                        group: cat.groupName || 'Umum',
                         winnerName: studentsList[sIdx].name,
-                        votes: voteMatrix[sIdx][cIdx]
+                        votes: voteMatrix[sIdx][cIdx],
+                        isEmpty: false
                     };
                 }
                 return {
                     no: cIdx + 1,
                     category: cat.title,
-                    group: cat.groupName,
-                    winnerName: "(Belum ada siswa)",
-                    votes: 0
+                    group: cat.groupName || 'Umum',
+                    winnerName: "(Siswa lebih sedikit dari kategori)",
+                    votes: 0,
+                    isEmpty: true
                 };
             });
         }
@@ -1467,14 +1942,15 @@
             const subtitle = document.getElementById('winnerSummarySubtitle');
             if (!tbody) return;
 
-            if (studentsList.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="5" class="py-10 text-center text-slate-400 text-sm">Belum ada data siswa. Tambahkan 56 siswa di menu Daftar Siswa & PIN terlebih dahulu.</td></tr>`;
-                subtitle.textContent = "Menunggu daftar siswa diinput oleh panitia.";
+            if (studentsList.length === 0 || categoriesList.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="py-10 text-center text-slate-400 text-sm">Pastikan daftar siswa dan kategori sudah diisi oleh panitia.</td></tr>`;
+                subtitle.textContent = "Menunggu daftar siswa dan kategori.";
                 return;
             }
 
             const results = computeUniqueWinners();
-            subtitle.textContent = `Dihitung otomatis dari ${submittedBallots.length} surat suara masuk (${studentsList.length} siswa unik, 0 nama ganda).`;
+            const uniqueWinnerCount = results.filter(r => !r.isEmpty).length;
+            subtitle.textContent = `Dihitung otomatis dari ${submittedBallots.length} surat suara masuk (${uniqueWinnerCount} pemenang unik dari ${studentsList.length} siswa & ${categoriesList.length} kategori, tanpa nama ganda).`;
 
             tbody.innerHTML = results.map(row => `
                 <tr class="hover:bg-amber-50/40 transition">
@@ -1482,12 +1958,15 @@
                     <td class="py-3 px-4 font-bold text-slate-900">${row.category}</td>
                     <td class="py-3 px-4 text-xs text-slate-500">${row.group}</td>
                     <td class="py-3 px-4">
-                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-navy-900 text-gold-300 font-bold text-xs sm:text-sm">
-                            <i data-lucide="award" class="w-3.5 h-3.5 text-gold-400"></i>
-                            ${row.winnerName}
-                        </span>
+                        ${row.isEmpty
+                            ? `<span class="text-xs italic text-slate-400">${row.winnerName}</span>`
+                            : `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-navy-900 text-gold-300 font-bold text-xs sm:text-sm">
+                                <i data-lucide="award" class="w-3.5 h-3.5 text-gold-400"></i>
+                                ${row.winnerName}
+                               </span>`
+                        }
                     </td>
-                    <td class="py-3 px-4 text-center font-bold text-emerald-700">${row.votes} suara</td>
+                    <td class="py-3 px-4 text-center font-bold text-emerald-700">${row.isEmpty ? '-' : `${row.votes} suara`}</td>
                 </tr>
             `).join('');
             lucide.createIcons();
@@ -1500,7 +1979,20 @@
             results.forEach(r => {
                 csv += `${r.no},"${r.category}","${r.group}","${r.winnerName}",${r.votes}\n`;
             });
-            downloadCSV(csv, "Hasil_Pemenang_Malam_Apresiasi_Kelas_6.csv");
+            downloadCSV(csv, "Hasil_Pemenang_Apresiasi.csv");
+        };
+
+        // 9. PENGATURAN ADMIN & RESET
+        window.updateEventTitle = async function() {
+            if (!db) return;
+            const newTitle = document.getElementById('eventTitleInput').value.trim();
+            if (!newTitle) return;
+            try {
+                await setDoc(doc(db, 'settings', 'config'), { eventTitle: newTitle }, { merge: true });
+                showToast("Judul acara berhasil diperbarui!", "success");
+            } catch (err) {
+                showToast("Gagal memperbarui judul acara.", "error");
+            }
         };
 
         window.updateAdminSettings = async function() {
@@ -1509,11 +2001,9 @@
             const preventSelfVote = document.getElementById('togglePreventSelfVote').checked;
 
             try {
-                const settingsRef = doc(db, 'settings', 'config');
-                await setDoc(settingsRef, { isOpen, preventSelfVote }, { merge: true });
+                await setDoc(doc(db, 'settings', 'config'), { isOpen, preventSelfVote }, { merge: true });
                 showToast("Pengaturan voting diperbarui.", "success");
             } catch (err) {
-                console.error(err);
                 showToast("Gagal memperbarui pengaturan.", "error");
             }
         };
@@ -1525,11 +2015,9 @@
                 return;
             }
             try {
-                const settingsRef = doc(db, 'settings', 'config');
-                await setDoc(settingsRef, { adminPassword: newPass }, { merge: true });
+                await setDoc(doc(db, 'settings', 'config'), { adminPassword: newPass }, { merge: true });
                 showToast("Password panitia berhasil diubah!", "success");
             } catch (err) {
-                console.error(err);
                 showToast("Gagal mengubah password.", "error");
             }
         };
@@ -1537,7 +2025,7 @@
         window.confirmResetVotesOnly = function() {
             showCustomConfirm(
                 "Reset Seluruh Suara Masuk?",
-                "Semua hasil pilihan siswa dan draft akan dihapus, dan status PIN seluruh siswa kembali menjadi 'Belum Mulai'. Daftar nama dan PIN siswa tetap dipertahankan.",
+                "Semua hasil pilihan siswa dan draft akan dihapus, dan status PIN seluruh siswa kembali menjadi 'Belum Mulai'. Daftar nama, kategori, dan PIN tetap dipertahankan.",
                 async () => {
                     if (!db) return;
                     try {
@@ -1552,13 +2040,13 @@
                         }
                         showToast("Seluruh suara & draft berhasil di-reset.", "success");
                     } catch (err) {
-                        console.error(err);
                         showToast("Gagal mereset suara.", "error");
                     }
                 }
             );
         };
 
+        // 10. UTILITAS UI
         function showToast(message, type = "info") {
             const container = document.getElementById('toastContainer');
             const toast = document.createElement('div');
