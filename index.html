@@ -1,0 +1,1712 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Malam Apresiasi Siswa Kelas 6 - E-Voting & Penentu Pemenang</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Plus Jakarta Sans & Playfair Display -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        serif: ['"Playfair Display"', 'serif'],
+                    },
+                    colors: {
+                        navy: {
+                            800: '#131c31',
+                            900: '#0b1120',
+                            950: '#060a14',
+                        },
+                        gold: {
+                            300: '#fde08d',
+                            400: '#f5c451',
+                            500: '#e0a92b',
+                            600: '#b88314',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        
+        /* Print Styles untuk Pengumuman / Sertifikat */
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #printArea, #printArea * {
+                visibility: visible;
+            }
+            #printArea {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                background: white !important;
+                color: black !important;
+                padding: 20px;
+            }
+            .no-print {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+
+    <!-- Toast Notification Container -->
+    <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- Custom Modal Dialog (Menggantikan alert/confirm) -->
+    <div id="customModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-navy-950/75 backdrop-blur-sm p-4 transition-opacity">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100 transform transition-all scale-100">
+            <div class="flex items-center gap-3 mb-3">
+                <div id="modalIconBg" class="w-10 h-10 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center shrink-0">
+                    <i id="modalIcon" data-lucide="alert-circle" class="w-5 h-5"></i>
+                </div>
+                <h3 id="modalTitle" class="text-lg font-bold text-slate-900">Konfirmasi</h3>
+            </div>
+            <p id="modalMessage" class="text-slate-600 text-sm leading-relaxed mb-6">Apakah Anda yakin?</p>
+            <div id="modalButtons" class="flex justify-end gap-3">
+                <button id="modalCancelBtn" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">Batal</button>
+                <button id="modalConfirmBtn" class="px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-navy-900 hover:bg-navy-800 shadow-md transition">Ya, Lanjutkan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header / Navbar -->
+    <header class="bg-navy-900 text-white sticky top-0 z-30 border-b border-gold-500/20 shadow-lg no-print">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3 cursor-pointer" onclick="switchView('login')">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-gold-400 to-gold-600 flex items-center justify-center text-navy-950 shadow-md">
+                    <i data-lucide="award" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <h1 class="font-serif font-bold text-base sm:text-lg tracking-wide text-gold-300 leading-tight">Malam Apresiasi Kelas 6</h1>
+                    <p class="text-[11px] text-slate-300 hidden sm:block">Sistem E-Voting Rahasia & Penentu Pemenang</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 sm:gap-3">
+                <!-- Status Koneksi Cloud -->
+                <div id="cloudStatus" class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-navy-800 border border-slate-700 text-xs text-slate-300">
+                    <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse" id="cloudDot"></span>
+                    <span id="cloudText" class="hidden sm:inline">Menghubungkan...</span>
+                </div>
+
+                <!-- Tombol Navigasi Mode -->
+                <button id="navStudentBtn" onclick="switchView('login')" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium bg-gold-500 text-navy-950 font-semibold shadow transition">
+                    Mode Siswa
+                </button>
+                <button id="navAdminBtn" onclick="openAdminAuth()" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium bg-navy-800 hover:bg-slate-800 text-gold-300 border border-gold-500/30 transition flex items-center gap-1.5">
+                    <i data-lucide="shield-check" class="w-4 h-4"></i>
+                    <span>Panitia</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-grow max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+        <!-- ========================================================= -->
+        <!-- VIEW 1: LOGIN SISWA (INPUT PIN TOKEN)                     -->
+        <!-- ========================================================= -->
+        <section id="viewLogin" class="max-w-md mx-auto my-4 sm:my-10">
+            <div class="bg-white rounded-3xl shadow-xl border border-slate-200/80 overflow-hidden">
+                <!-- Banner Emas & Navy -->
+                <div class="bg-gradient-to-br from-navy-900 via-navy-800 to-navy-950 p-7 text-center relative overflow-hidden">
+                    <div class="absolute -top-10 -right-10 w-32 h-32 rounded-full bg-gold-500/10 blur-xl"></div>
+                    <div class="absolute -bottom-10 -left-10 w-32 h-32 rounded-full bg-gold-400/10 blur-xl"></div>
+                    
+                    <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-gradient-to-tr from-gold-500 to-gold-300 flex items-center justify-center text-navy-950 shadow-lg">
+                        <i data-lucide="sparkles" class="w-8 h-8"></i>
+                    </div>
+                    <h2 class="font-serif text-2xl font-bold text-white mb-1">Selamat Datang!</h2>
+                    <p class="text-gold-300/90 text-sm">Malam Apresiasi Siswa Kelas 6</p>
+                </div>
+
+                <div class="p-6 sm:p-8">
+                    <!-- Status Voting Banner -->
+                    <div id="votingClosedBanner" class="hidden mb-5 p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-sm flex items-start gap-3">
+                        <i data-lucide="lock" class="w-5 h-5 text-rose-600 shrink-0 mt-0.5"></i>
+                        <div>
+                            <p class="font-bold">Sesi Voting Sedang Ditutup</p>
+                            <p class="text-xs mt-0.5 text-rose-700">Panitia belum membuka atau sudah menutup pengisian suara. Silakan hubungi panitia kelas.</p>
+                        </div>
+                    </div>
+
+                    <form id="studentLoginForm" onsubmit="handleStudentLogin(event)" class="space-y-5">
+                        <div>
+                            <label for="tokenInput" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                                Masukkan Kode PIN / Token Siswa
+                            </label>
+                            <div class="relative">
+                                <input type="text" id="tokenInput" placeholder="Contoh: K6-8492" required autocomplete="off"
+                                    class="w-full px-4 py-3.5 rounded-xl border-2 border-slate-200 focus:border-gold-500 focus:ring-4 focus:ring-gold-500/10 outline-none text-center font-mono text-lg font-bold tracking-widest uppercase transition">
+                            </div>
+                            <p class="text-xs text-slate-500 mt-2 text-center">
+                                Gunakan PIN unik yang dibagikan panitia. Pilihanmu <strong>100% rahasia</strong> dan tersimpan otomatis di cloud.
+                            </p>
+                        </div>
+
+                        <button type="submit" id="btnStudentLogin" class="w-full py-3.5 px-6 rounded-xl bg-gradient-to-r from-navy-900 to-navy-800 hover:from-navy-800 hover:to-navy-900 text-gold-300 font-bold text-base shadow-lg hover:shadow-xl transition flex items-center justify-center gap-2">
+                            <span>Mulai Memilih (56 Kategori)</span>
+                            <i data-lucide="arrow-right" class="w-5 h-5"></i>
+                        </button>
+                    </form>
+
+                    <!-- Info Aturan Singkat -->
+                    <div class="mt-6 pt-5 border-t border-slate-100 space-y-2.5 text-xs text-slate-600">
+                        <div class="flex items-center gap-2">
+                            <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600 shrink-0"></i>
+                            <span><strong>1 Nama = 1 Kategori:</strong> Nama yang sudah dipilih tidak bisa dipilih lagi di kategori lain.</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <i data-lucide="cloud" class="w-4 h-4 text-blue-600 shrink-0"></i>
+                            <span><strong>Auto-Save Cloud:</strong> Bisa dilanjutkan kapan saja dari HP, Tablet, atau Laptop.</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- VIEW 2: FORMULIR VOTING SISWA (56 KATEGORI)               -->
+        <!-- ========================================================= -->
+        <section id="viewVoting" class="hidden space-y-6 pb-24">
+            <!-- Sticky Progress & Filter Bar -->
+            <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-md border border-slate-200 sticky top-20 z-20">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="px-2.5 py-0.5 rounded-md bg-navy-900 text-gold-300 text-xs font-mono font-bold" id="voterTokenBadge">PIN: -</span>
+                            <span class="text-xs text-emerald-600 font-medium flex items-center gap-1" id="draftSaveIndicator">
+                                <i data-lucide="cloud-check" class="w-3.5 h-3.5"></i> Tersimpan otomatis
+                            </span>
+                        </div>
+                        <h2 class="text-base sm:text-lg font-bold text-slate-900 mt-1">Halo, <span id="voterNameDisplay" class="text-navy-900">Siswa</span>!</h2>
+                    </div>
+
+                    <div class="flex items-center gap-3">
+                        <div class="text-right">
+                        <div class="text-xs text-slate-500">Progres Pilihan</div>
+                        <div class="text-sm sm:text-base font-bold text-navy-900"><span id="progressCount">0</span> / 56 Kategori Terisi</div>
+                    </div>
+                    <button onclick="logoutStudent()" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 transition" title="Keluar / Ganti PIN">
+                        <i data-lucide="log-out" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- VIEW 3: KONFIRMASI SUARA TERKIRIM (LOCKED)                -->
+        <!-- ========================================================= -->
+        <section id="viewSubmitted" class="hidden max-w-lg mx-auto my-8">
+            <div class="bg-white rounded-3xl shadow-xl border border-slate-200 p-8 text-center">
+                <div class="w-20 h-20 mx-auto mb-5 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center shadow-inner">
+                    <i data-lucide="check-circle" class="w-10 h-10"></i>
+                </div>
+                <h2 class="font-serif text-2xl font-bold text-slate-900 mb-2">Terima Kasih, <span id="submittedVoterName">Siswa</span>!</h2>
+                <p class="text-slate-600 text-sm leading-relaxed mb-6">
+                    Suara rahasiamu untuk ke-<strong>56 Kategori Malam Apresiasi Kelas 6</strong> telah resmi terkunci dan tersimpan di server. Identitas pilihanmu dirahasiakan sepenuhnya.
+                </p>
+                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-500 mb-6">
+                    Status PIN <span id="submittedTokenCode" class="font-mono font-bold text-slate-800"></span>: <span class="text-emerald-600 font-bold">SUDAH MEMILIH (TERKUNCI)</span>
+                </div>
+                <button onclick="logoutStudent()" class="w-full py-3 px-5 rounded-xl bg-navy-900 hover:bg-navy-800 text-gold-300 font-semibold text-sm transition">
+                    Kembali ke Halaman Utama
+                </button>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- VIEW 4: DASHBOARD PANITIA / ADMIN                         -->
+        <!-- ========================================================= -->
+        <section id="viewAdmin" class="hidden space-y-6">
+            <!-- Admin Header Card -->
+            <div class="bg-gradient-to-r from-navy-900 to-navy-800 rounded-3xl p-6 text-white shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gold-500/20 text-gold-300 text-xs font-semibold mb-2">
+                        <i data-lucide="shield" class="w-3.5 h-3.5"></i> Panel Kendali Panitia
+                    </div>
+                    <h2 class="font-serif text-2xl font-bold text-white">Dashboard Malam Apresiasi Kelas 6</h2>
+                    <p class="text-slate-300 text-xs sm:text-sm mt-1">Kelola daftar 56 siswa, PIN token, pantau partisipasi, dan hitung pemenang unik otomatis.</p>
+                </div>
+
+                <!-- Statistik Singkat -->
+                <div class="grid grid-cols-3 gap-2 sm:gap-3 bg-navy-950/50 p-3 rounded-2xl border border-white/10">
+                    <div class="text-center px-2">
+                        <div class="text-lg sm:text-2xl font-bold text-gold-400" id="statTotalStudents">0</div>
+                        <div class="text-[11px] text-slate-400">Total Siswa</div>
+                    </div>
+                    <div class="text-center px-2 border-x border-white/10">
+                        <div class="text-lg sm:text-2xl font-bold text-emerald-400" id="statVotedCount">0</div>
+                        <div class="text-[11px] text-slate-400">Sudah Voting</div>
+                    </div>
+                    <div class="text-center px-2">
+                        <div class="text-lg sm:text-2xl font-bold text-amber-400" id="statPendingCount">0</div>
+                        <div class="text-[11px] text-slate-400">Belum Voting</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Admin Tabs Navigation -->
+            <div class="flex overflow-x-auto gap-2 pb-1 no-print">
+                <button onclick="switchAdminTab('students')" id="tabBtnStudents" class="admin-tab-btn px-4 py-2.5 rounded-xl text-sm font-bold bg-navy-900 text-gold-300 shadow flex items-center gap-2 shrink-0">
+                    <i data-lucide="users" class="w-4 h-4"></i> 1. Daftar Siswa & PIN
+                </button>
+                <button onclick="switchAdminTab('winners')" id="tabBtnWinners" class="admin-tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold bg-white text-slate-600 hover:bg-slate-100 border border-slate-200 flex items-center gap-2 shrink-0">
+                    <i data-lucide="trophy" class="w-4 h-4"></i> 2. Rekapitulasi & Pemenang Unik
+                </button>
+                <button onclick="switchAdminTab('settings')" id="tabBtnSettings" class="admin-tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold bg-white text-slate-600 hover:bg-slate-100 border border-slate-200 flex items-center gap-2 shrink-0">
+                    <i data-lucide="settings" class="w-4 h-4"></i> 3. Pengaturan & Reset
+                </button>
+            </div>
+
+            <!-- TAB 1: DAFTAR SISWA & PIN TOKEN -->
+            <div id="adminTabStudents" class="space-y-4">
+                <!-- Input Massal 56 Siswa -->
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3 no-print">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div>
+                            <h3 class="font-bold text-slate-900 text-base flex items-center gap-2">
+                                <i data-lucide="user-plus" class="w-5 h-5 text-gold-600"></i> Input Massal Daftar 56 Siswa
+                            </h3>
+                            <p class="text-xs text-slate-500 mt-0.5">Tempel (paste) daftar nama siswa kelas 6 di bawah ini (1 nama per baris, maks. 56 siswa) untuk generate PIN otomatis.</p>
+                        </div>
+                        <button onclick="fillSample56Students()" class="text-xs font-semibold text-blue-600 hover:underline self-start sm:self-auto">
+                            Isi Contoh 56 Nama
+                        </button>
+                    </div>
+                    <textarea id="bulkStudentsTextarea" rows="5" placeholder="1. Ahmad Fauzan&#10;2. Aisyah Putri&#10;3. Budi Santoso&#10;..."
+                        class="w-full p-3 rounded-xl border border-slate-200 text-sm font-mono focus:border-gold-500 outline-none"></textarea>
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-xs text-slate-500">Kode PIN unik berformat <code class="font-mono font-bold text-slate-700">K6-XXXX</code> akan dibuat otomatis.</span>
+                        <button onclick="handleBulkImportStudents()" class="px-5 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-gold-300 font-bold text-xs sm:text-sm shadow transition flex items-center gap-2">
+                            <i data-lucide="sparkles" class="w-4 h-4"></i> Simpan & Generate PIN Token
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Tabel Daftar Siswa & PIN -->
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4 no-print">
+                    <div>
+                        <h3 class="font-bold text-slate-900 text-base">Daftar Token & Status Partisipasi Siswa</h3>
+                        <p class="text-xs text-slate-500 mt-0.5">Bagikan PIN masing-masing lewat WhatsApp atau cetak kupon PIN. Isi pilihan tetap 100% rahasia.</p>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="copyAllTokens()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold transition flex items-center gap-1.5">
+                            <i data-lucide="copy" class="w-4 h-4"></i> Salin Semua PIN
+                        </button>
+                        <button onclick="printPinCoupons()" class="px-3.5 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-semibold transition flex items-center gap-1.5">
+                            <i data-lucide="ticket" class="w-4 h-4"></i> Cetak Kupon PIN
+                        </button>
+                        <button onclick="exportTokensCSV()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition flex items-center gap-1.5">
+                            <i data-lucide="file-spreadsheet" class="w-4 h-4"></i> Export CSV
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="p-4 border-b border-slate-100 no-print">
+                        <input type="text" id="adminStudentSearch" oninput="renderAdminStudentsTable()" placeholder="Cari nama siswa atau kode PIN..."
+                            class="w-full sm:w-80 px-4 py-2 rounded-xl bg-slate-50 border border-slate-200 text-sm outline-none focus:border-gold-500">
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 text-slate-600 text-xs uppercase border-b border-slate-200">
+                                    <th class="py-3 px-4 w-12 text-center">No</th>
+                                    <th class="py-3 px-4">Nama Siswa</th>
+                                    <th class="py-3 px-4">Kode PIN Unik</th>
+                                    <th class="py-3 px-4">Status Voting</th>
+                                    <th class="py-3 px-4 text-right">Bagikan ke Siswa</th>
+                                </tr>
+                            </thead>
+                            <tbody id="adminStudentsTableBody" class="divide-y divide-slate-100 text-sm">
+                                <!-- Diisi oleh JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 2: HASIL PEMENANG UNIK (1 SISWA = 1 KATEGORI) -->
+            <div id="adminTabWinners" class="hidden space-y-4">
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4 no-print">
+                    <div>
+                        <h3 class="font-bold text-slate-900 text-base">Alokasi Pemenang Unik (Algoritma Optimal)</h3>
+                        <p class="text-xs text-slate-500 mt-0.5">
+                            Menggunakan <strong>Maximum Weight Matching (Hungarian Algorithm)</strong> agar seluruh siswa (maks. 56) mendapat tepat 1 kategori berbeda dengan total suara tertinggi.
+                        </p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button onclick="exportWinnersCSV()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition flex items-center gap-1.5">
+                            <i data-lucide="download" class="w-4 h-4"></i> Export CSV / Excel
+                        </button>
+                        <button onclick="printWinnersAnnouncement()" class="px-4 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-gold-300 text-xs sm:text-sm font-semibold shadow-sm transition flex items-center gap-1.5">
+                            <i data-lucide="printer" class="w-4 h-4"></i> Cetak Pengumuman
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Area Tabel Pemenang (Juga menjadi area cetak) -->
+                <div id="printArea" class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="p-6 border-b border-slate-200 bg-gradient-to-r from-amber-50/70 to-white">
+                        <h2 class="font-serif text-xl sm:text-2xl font-bold text-navy-900">Daftar Pemenang Malam Apresiasi Siswa Kelas 6</h2>
+                        <p class="text-xs sm:text-sm text-slate-600 mt-1" id="winnerSummarySubtitle">Menghitung berdasarkan suara masuk...</p>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-100 text-slate-700 text-xs uppercase tracking-wider border-b border-slate-200">
+                                    <th class="py-3.5 px-4 font-bold w-12 text-center">No</th>
+                                    <th class="py-3.5 px-4 font-bold">Kategori Apresiasi</th>
+                                    <th class="py-3.5 px-4 font-bold">Grup</th>
+                                    <th class="py-3.5 px-4 font-bold">Siswa Terpilih</th>
+                                    <th class="py-3.5 px-4 font-bold text-center">Perolehan Suara</th>
+                                </tr>
+                            </thead>
+                            <tbody id="winnersTableBody" class="divide-y divide-slate-100 text-sm">
+                                <!-- Diisi oleh JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Area Tersembunyi Khusus Cetak Kupon PIN Siswa -->
+            <div id="printCouponsArea" class="hidden"></div>
+
+            <!-- TAB 3: PENGATURAN & RESET -->
+            <div id="adminTabSettings" class="hidden max-w-2xl space-y-6">
+                <!-- Kontrol Sesi & Keamanan -->
+                <div class="space-y-6">
+                    <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-5">
+                        <h3 class="font-bold text-slate-900 text-base flex items-center gap-2">
+                            <i data-lucide="sliders" class="w-5 h-5 text-gold-600"></i> Kontrol Sesi & Aturan Voting
+                        </h3>
+
+                        <!-- Toggle Buka/Tutup Voting -->
+                        <div class="flex items-center justify-between p-4 rounded-xl bg-slate-50 border border-slate-200">
+                            <div>
+                                <div class="font-bold text-sm text-slate-900">Status Sesi Voting</div>
+                                <div class="text-xs text-slate-500">Izinkan siswa masuk dengan PIN dan mengirim suara</div>
+                            </div>
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input type="checkbox" id="toggleVotingOpen" onchange="updateAdminSettings()" class="sr-only peer" checked>
+                                <div class="w-11 h-6 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-600"></div>
+                            </label>
+                        </div>
+
+                        <!-- Toggle Boleh Pilih Diri Sendiri -->
+                        <div class="flex items-center justify-between p-4 rounded-xl bg-slate-50 border border-slate-200">
+                            <div>
+                                <div class="font-bold text-sm text-slate-900">Cegah Memilih Diri Sendiri</div>
+                                <div class="text-xs text-slate-500">Jika aktif, nama pemilih otomatis disembunyikan dari pilihannya sendiri</div>
+                            </div>
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input type="checkbox" id="togglePreventSelfVote" onchange="updateAdminSettings()" class="sr-only peer" checked>
+                                <div class="w-11 h-6 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-navy-900"></div>
+                            </label>
+                        </div>
+
+                        <!-- Ganti Password Admin -->
+                        <div class="pt-3 border-t border-slate-100">
+                            <label class="block text-xs font-bold text-slate-700 mb-1.5">Password Dashboard Panitia</label>
+                            <div class="flex gap-2">
+                                <input type="text" id="adminPasswordInput" placeholder="Password panitia..."
+                                    class="flex-1 px-3.5 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-gold-500">
+                                <button onclick="updateAdminPassword()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold transition">
+                                    Ubah
+                                </button>
+                            </div>
+                            <p class="text-[11px] text-slate-400 mt-1">Default password awal: <code class="font-mono font-bold text-slate-600">panitia2026</code></p>
+                        </div>
+                    </div>
+
+                    <!-- Danger Zone: Reset Data -->
+                    <div class="bg-rose-50/70 rounded-2xl p-6 border border-rose-200 space-y-3">
+                        <h4 class="font-bold text-rose-900 text-sm flex items-center gap-2">
+                            <i data-lucide="alert-triangle" class="w-4 h-4 text-rose-600"></i> Zona Reset Data
+                        </h4>
+                        <p class="text-xs text-rose-700">Gunakan tombol ini hanya jika ingin menghapus seluruh suara masuk dan draft siswa untuk mengulang voting dari awal.</p>
+                        <button onclick="confirmResetVotesOnly()" class="px-4 py-2 rounded-xl bg-white hover:bg-rose-100 text-rose-700 border border-rose-300 text-xs font-bold transition">
+                            Reset Semua Suara & Draft (Daftar Siswa Tetap)
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Modal Login Panitia -->
+    <div id="adminAuthModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-navy-950/80 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-200">
+            <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-navy-900 text-gold-400 flex items-center justify-center">
+                        <i data-lucide="lock" class="w-5 h-5"></i>
+                    </div>
+                    <h3 class="font-bold text-slate-900 text-lg">Akses Panitia</h3>
+                </div>
+                <button onclick="closeAdminAuth()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form onsubmit="handleAdminLogin(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1.5">Masukkan Password Panitia</label>
+                    <input type="password" id="adminLoginPassInput" placeholder="••••••••" required
+                        class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-navy-900 outline-none text-sm">
+                    <p class="text-[11px] text-slate-500 mt-1.5">Petunjuk password default: <code class="px-1.5 py-0.5 rounded bg-slate-100 font-mono font-bold text-navy-900">panitia2026</code></p>
+                </div>
+                <button type="submit" class="w-full py-3 rounded-xl bg-navy-900 hover:bg-navy-800 text-gold-300 font-bold text-sm shadow transition">
+                    Masuk ke Dashboard
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 py-5 mt-auto no-print">
+        <div class="max-w-6xl mx-auto px-4 text-center text-xs text-slate-500">
+            Sistem E-Voting Rahasia & Alokasi Pemenang Unik &bull; Malam Apresiasi Siswa Kelas 6
+        </div>
+    </footer>
+
+    <!-- ========================================================= -->
+    <!-- FIREBASE & APPLICATION LOGIC                              -->
+    <!-- ========================================================= -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+        import { getFirestore, doc, setDoc, getDoc, updateDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+        // Konfigurasi Firebase Web App (seruseruan-7461e)
+        const firebaseConfig = {
+            apiKey: "AIzaSyBDFzMf8M3eOzbxrSzi8blj-uSMQQSLNnY",
+            authDomain: "seruseruan-7461e.firebaseapp.com",
+            projectId: "seruseruan-7461e",
+            storageBucket: "seruseruan-7461e.firebasestorage.app",
+            messagingSenderId: "104292916737",
+            appId: "1:104292916737:web:fba49c2bf8f430fe4faa00",
+            measurementId: "G-CLWQN19ZWJ"
+        };
+
+        // 1. DEFINISI 56 KATEGORI SESUAI DAFTAR PENGGUNA
+        const CATEGORIES_DATA = [
+            // Grup 1: Kategori Akademik & Kecerdasan (12 kategori)
+            { id: "cat_01", group: 1, groupName: "Akademik & Kecerdasan", title: "Siswa Paling Cerdas", desc: "Nilai akademis tertinggi secara keseluruhan" },
+            { id: "cat_02", group: 1, groupName: "Akademik & Kecerdasan", title: "Siswa Paling Rajin", desc: "Tidak pernah absen dan selalu mengerjakan tugas tepat waktu" },
+            { id: "cat_03", group: 1, groupName: "Akademik & Kecerdasan", title: "Siswa Paling Teliti", desc: "Pekerjaan selalu rapi dan minim kesalahan" },
+            { id: "cat_04", group: 1, groupName: "Akademik & Kecerdasan", title: "Siswa Paling Kritis", desc: "Sering mengajukan pertanyaan mendalam di kelas" },
+            { id: "cat_05", group: 1, groupName: "Akademik & Kecerdasan", title: "Siswa Paling Kreatif", desc: "Selalu punya ide unik dalam tugas atau proyek" },
+            { id: "cat_06", group: 1, groupName: "Akademik & Kecerdasan", title: "Siswa Paling Inovatif", desc: "Sering menemukan cara baru dalam menyelesaikan masalah" },
+            { id: "cat_07", group: 1, groupName: "Akademik & Kecerdasan", title: "Siswa Paling Cepat Tanggap", desc: "Paling cepat memahami materi baru" },
+            { id: "cat_08", group: 1, groupName: "Akademik & Kecerdasan", title: "Siswa Paling Gemar Membaca", desc: "Paling sering meminjam atau membaca buku" },
+            { id: "cat_09", group: 1, groupName: "Akademik & Kecerdasan", title: "Siswa dengan Tulisan Paling Rapi", desc: "Catatan pelajaran paling estetik dan mudah dibaca" },
+            { id: "cat_10", group: 1, groupName: "Akademik & Kecerdasan", title: "Siswa dengan Hafalan Terbaik", desc: "Paling cepat dan lancar dalam tugas hafalan" },
+            { id: "cat_11", group: 1, groupName: "Akademik & Kecerdasan", title: "Siswa Paling Berwawasan Luas", desc: "Tahu banyak informasi umum di luar pelajaran" },
+            { id: "cat_12", group: 1, groupName: "Akademik & Kecerdasan", title: "Siswa dengan Peningkatan Nilai Terbaik", desc: "Most Improved Student" },
+
+            // Grup 2: Kategori Sikap, Karakter & Kepribadian (14 kategori)
+            { id: "cat_13", group: 2, groupName: "Sikap, Karakter & Kepribadian", title: "Siswa Paling Disiplin", desc: "Selalu datang tepat waktu dan mematuhi tata tertib" },
+            { id: "cat_14", group: 2, groupName: "Sikap, Karakter & Kepribadian", title: "Siswa Paling Sopan & Santun", desc: "Tutur kata dan perilaku paling hormat kepada guru dan teman" },
+            { id: "cat_15", group: 2, groupName: "Sikap, Karakter & Kepribadian", title: "Siswa Paling Jujur", desc: "Selalu berkata dan bertindak apa adanya" },
+            { id: "cat_16", group: 2, groupName: "Sikap, Karakter & Kepribadian", title: "Siswa Paling Bertanggung Jawab", desc: "Selalu menuntaskan amanah yang diberikan" },
+            { id: "cat_17", group: 2, groupName: "Sikap, Karakter & Kepribadian", title: "Siswa Paling Mandiri", desc: "Mampu menyelesaikan urusannya tanpa bergantung pada orang lain" },
+            { id: "cat_18", group: 2, groupName: "Sikap, Karakter & Kepribadian", title: "Siswa Paling Sabar", desc: "Tidak mudah terpancing emosi" },
+            { id: "cat_19", group: 2, groupName: "Sikap, Karakter & Kepribadian", title: "Siswa Paling Rendah Hati", desc: "Berprestasi namun tidak pernah menyombongkan diri" },
+            { id: "cat_20", group: 2, groupName: "Sikap, Karakter & Kepribadian", title: "Siswa Paling Pemaaf", desc: "Mudah memaafkan kesalahan teman" },
+            { id: "cat_21", group: 2, groupName: "Sikap, Karakter & Kepribadian", title: "Siswa Paling Dermawan", desc: "Paling suka berbagi makanan atau alat tulis" },
+            { id: "cat_22", group: 2, groupName: "Sikap, Karakter & Kepribadian", title: "Siswa Paling Empati", desc: "Paling peka saat ada teman yang sedang kesulitan atau sedih" },
+            { id: "cat_23", group: 2, groupName: "Sikap, Karakter & Kepribadian", title: "Siswa Paling Berani", desc: "Berani tampil atau mengemukakan pendapat pertama kali" },
+            { id: "cat_24", group: 2, groupName: "Sikap, Karakter & Kepribadian", title: "Siswa Paling Percaya Diri", desc: "Selalu tampil tenang dan yakin di depan umum" },
+            { id: "cat_25", group: 2, groupName: "Sikap, Karakter & Kepribadian", title: "Siswa Paling Religius / Taat Beribadah", desc: "Paling rajin beribadah dan mengajak kebaikan" },
+            { id: "cat_26", group: 2, groupName: "Sikap, Karakter & Kepribadian", title: "Siswa Paling Optimis", desc: "Selalu berpikir positif dalam situasi sulit" },
+
+            // Grup 3: Kategori Sosial, Kepemimpinan & Kerja Sama (12 kategori)
+            { id: "cat_27", group: 3, groupName: "Sosial, Kepemimpinan & Kerja Sama", title: "Pemimpin Terbaik", desc: "Mampu mengayomi dan mengarahkan teman-temannya" },
+            { id: "cat_28", group: 3, groupName: "Sosial, Kepemimpinan & Kerja Sama", title: "Siswa Paling Peduli Teman", desc: "Selalu siap membantu teman yang tertinggal pelajaran" },
+            { id: "cat_29", group: 3, groupName: "Sosial, Kepemimpinan & Kerja Sama", title: "Siswa Paling Ramah", desc: "Menyapa dan berteman dengan siapa saja tanpa membeda-bedakan" },
+            { id: "cat_30", group: 3, groupName: "Sosial, Kepemimpinan & Kerja Sama", title: "Siswa Paling Kompak / Team Player Terbaik", desc: "Enak diajak kerja kelompok" },
+            { id: "cat_31", group: 3, groupName: "Sosial, Kepemimpinan & Kerja Sama", title: "Pendengar Terbaik", desc: "Selalu menjadi tempat curhat yang baik bagi teman" },
+            { id: "cat_32", group: 3, groupName: "Sosial, Kepemimpinan & Kerja Sama", title: "Penengah Terbaik", desc: "Selalu berhasil mendamaikan teman yang berselisih" },
+            { id: "cat_33", group: 3, groupName: "Sosial, Kepemimpinan & Kerja Sama", title: "Siswa Paling Populer / Supel", desc: "Dikenal luas oleh teman lintas kelas" },
+            { id: "cat_34", group: 3, groupName: "Sosial, Kepemimpinan & Kerja Sama", title: "Motivator Terbaik", desc: "Sering menyemangati teman-temannya" },
+            { id: "cat_35", group: 3, groupName: "Sosial, Kepemimpinan & Kerja Sama", title: "Siswa Paling Aktif Berorganisasi", desc: "Aktif di OSIS, Pramuka, atau ekstrakurikuler" },
+            { id: "cat_36", group: 3, groupName: "Sosial, Kepemimpinan & Kerja Sama", title: "Komunikator Terbaik", desc: "Mampu menjelaskan sesuatu dengan bahasa yang mudah dipahami" },
+            { id: "cat_37", group: 3, groupName: "Sosial, Kepemimpinan & Kerja Sama", title: "Siswa Paling Loyal", desc: "Setia kawan dalam kondisi apa pun" },
+            { id: "cat_38", group: 3, groupName: "Sosial, Kepemimpinan & Kerja Sama", title: "Siswa Paling Bisa Diandalkan", desc: "Selalu siap turun tangan saat kelas butuh bantuan" },
+
+            // Grup 4: Kategori Kebersihan, Kerapian & Gaya (8 kategori)
+            { id: "cat_39", group: 4, groupName: "Kebersihan, Kerapian & Gaya", title: "Siswa Paling Rapi Berpakaian", desc: "Seragam dan atribut selalu lengkap dan rapi" },
+            { id: "cat_40", group: 4, groupName: "Kebersihan, Kerapian & Gaya", title: "Siswa Paling Bersih & Wangi", desc: "Selalu menjaga kebersihan diri" },
+            { id: "cat_41", group: 4, groupName: "Kebersihan, Kerapian & Gaya", title: "Siswa Paling Peduli Lingkungan", desc: "Rajin membuang sampah pada tempatnya dan merawat tanaman" },
+            { id: "cat_42", group: 4, groupName: "Kebersihan, Kerapian & Gaya", title: "Siswa Paling Rajin Piket", desc: "Tidak pernah mangkir dari jadwal kebersihan kelas" },
+            { id: "cat_43", group: 4, groupName: "Kebersihan, Kerapian & Gaya", title: "Meja / Loker Paling Rapi", desc: "Area duduk selalu tertata bersih" },
+            { id: "cat_44", group: 4, groupName: "Kebersihan, Kerapian & Gaya", title: "Siswa Paling Fotogenik", desc: "Selalu tampil bagus saat difoto" },
+            { id: "cat_45", group: 4, groupName: "Kebersihan, Kerapian & Gaya", title: "Siswa Paling Estetik", desc: "Barang-barang dan hasil karyanya selalu enak dipandang" },
+            { id: "cat_46", group: 4, groupName: "Kebersihan, Kerapian & Gaya", title: "Siswa dengan Senyum Terbaik", desc: "Murah senyum kepada semua orang" },
+
+            // Grup 5: Kategori Bakat, Hobi & Hiburan / Fun Awards (10 kategori)
+            { id: "cat_47", group: 5, groupName: "Bakat, Hobi & Hiburan / Fun Awards", title: "Siswa Paling Kocak / Mood Booster Kelas", desc: "Selalu berhasil mencairkan suasana" },
+            { id: "cat_48", group: 5, groupName: "Bakat, Hobi & Hiburan / Fun Awards", title: "Seniman / Pelukis Terbaik", desc: "Bakat menggambar dan mewarnai terbaik" },
+            { id: "cat_49", group: 5, groupName: "Bakat, Hobi & Hiburan / Fun Awards", title: "Penyanyi / Musisi Terbaik", desc: "Bakat tarik suara atau alat musik terbaik" },
+            { id: "cat_50", group: 5, groupName: "Bakat, Hobi & Hiburan / Fun Awards", title: "Atlet Terbaik", desc: "Paling unggul di bidang olahraga" },
+            { id: "cat_51", group: 5, groupName: "Bakat, Hobi & Hiburan / Fun Awards", title: "Pembicara / Orator Terbaik", desc: "Paling jago pidato, puisi, atau presentasi" },
+            { id: "cat_52", group: 5, groupName: "Bakat, Hobi & Hiburan / Fun Awards", title: "Penulis / Pendongeng Terbaik", desc: "Paling pandai merangkai cerita" },
+            { id: "cat_53", group: 5, groupName: "Bakat, Hobi & Hiburan / Fun Awards", title: "Siswa Paling Energik", desc: "Selalu bersemangat dari pagi hingga jam pulang" },
+            { id: "cat_54", group: 5, groupName: "Bakat, Hobi & Hiburan / Fun Awards", title: "Siswa Paling Tenang / Kalem", desc: "Tidak banyak bicara tetapi selalu fokus" },
+            { id: "cat_55", group: 5, groupName: "Bakat, Hobi & Hiburan / Fun Awards", title: "Siswa Paling Up-to-Date", desc: "Selalu tahu tren atau berita terbaru" },
+            { id: "cat_56", group: 5, groupName: "Bakat, Hobi & Hiburan / Fun Awards", title: "Siswa Teladan Keseluruhan (Best of the Best)", desc: "Perwakilan terbaik dari seluruh aspek" }
+        ];
+
+        // 2. STATE APLIKASI
+        let db = null;
+
+        let appSettings = {
+            isOpen: true,
+            preventSelfVote: true,
+            adminPassword: 'panitia2026'
+        };
+
+        // List siswa: [{ id: 'stu_01', name: '...', token: 'K6-1234', submitted: false }]
+        let studentsList = [];
+        // Map drafts aktif: { 'K6-1234': { cat_01: 'stu_05', ... } }
+        let draftsMap = {};
+        // List ballots rahasia: [{ id: 'ballot_01', choices: { cat_01: 'stu_05', ... }, submittedAt: '...' }]
+        let submittedBallots = [];
+
+        // Sesi Siswa Aktif
+        let activeStudent = null;
+        let currentDraft = {}; // { cat_id: student_id }
+        let saveDraftTimeout = null;
+        let isAdminAuthenticated = false;
+
+        // 3. INISIALISASI FIREBASE CLOUD FIRESTORE
+        async function initFirebase() {
+            try {
+                const app = initializeApp(firebaseConfig);
+                db = getFirestore(app);
+
+                // Verifikasi koneksi langsung ke Firestore sebelum memasang listener
+                const settingsRef = doc(db, 'settings', 'config');
+                const snap = await getDoc(settingsRef);
+                if (snap.exists()) {
+                    appSettings = { ...appSettings, ...snap.data() };
+                } else {
+                    await setDoc(settingsRef, appSettings);
+                }
+
+                updateCloudStatus(true, "Online (Cloud Terhubung)");
+                syncSettingsToUI();
+                setupRealtimeListeners();
+            } catch (error) {
+                console.error("Firebase Firestore connection error:", error);
+                updateCloudStatus(false, "Offline (Gagal Konek)");
+                showToast("Gagal terhubung ke Cloud Firestore. Pastikan Firestore Rules dalam Test Mode.", "error");
+            }
+        }
+
+        function updateCloudStatus(connected, text) {
+            const container = document.getElementById('cloudStatus');
+            const dot = document.getElementById('cloudDot');
+            const label = document.getElementById('cloudText');
+            if (connected) {
+                container.className = "flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-950/80 border border-emerald-500/40 text-xs text-emerald-300 font-medium";
+                dot.className = "w-2 h-2 rounded-full bg-emerald-400";
+                label.className = "inline";
+                label.textContent = text;
+            } else {
+                container.className = "flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-950/80 border border-rose-500/40 text-xs text-rose-300 font-medium";
+                dot.className = "w-2 h-2 rounded-full bg-rose-500";
+                label.className = "inline";
+                label.textContent = text;
+            }
+        }
+
+        // 4. REALTIME LISTENERS KE KOLEKSI FIRESTORE
+        function setupRealtimeListeners() {
+            if (!db) return;
+
+            // Listener 1: Pengaturan Aplikasi (settings/config)
+            const settingsRef = doc(db, 'settings', 'config');
+            onSnapshot(settingsRef, (docSnap) => {
+                if (docSnap.exists()) {
+                    appSettings = { ...appSettings, ...docSnap.data() };
+                    syncSettingsToUI();
+                }
+            }, (error) => {
+                console.error("Error listening settings:", error);
+            });
+
+            // Listener 2: Daftar Siswa & Status Token (students)
+            const studentsCol = collection(db, 'students');
+            onSnapshot(studentsCol, (snapshot) => {
+                const list = [];
+                snapshot.forEach(docSnap => {
+                    const data = docSnap.data();
+                    // Kompatibilitas field submitted / hasVoted
+                    const isSubmitted = Boolean(data.submitted ?? data.hasVoted);
+                    list.push({ id: docSnap.id, ...data, submitted: isSubmitted });
+                });
+                list.sort((a, b) => (a.order || 0) - (b.order || 0));
+                studentsList = list;
+
+                // Jika siswa sedang aktif login, perbarui statusnya
+                if (activeStudent) {
+                    const updated = studentsList.find(s => s.id === activeStudent.id);
+                    if (updated) {
+                        activeStudent = updated;
+                        if (updated.submitted) {
+                            showSubmittedView();
+                        }
+                    }
+                }
+
+                updateAdminStats();
+                renderAdminStudentsTable();
+                renderWinnersTable();
+            }, (error) => {
+                console.error("Error listening students:", error);
+            });
+
+            // Listener 3: Drafts Lintas Perangkat (drafts)
+            const draftsCol = collection(db, 'drafts');
+            onSnapshot(draftsCol, (snapshot) => {
+                const map = {};
+                snapshot.forEach(docSnap => {
+                    map[docSnap.id] = docSnap.data().choices || {};
+                });
+                draftsMap = map;
+                renderAdminStudentsTable();
+            }, (error) => {
+                console.error("Error listening drafts:", error);
+            });
+
+            // Listener 4: Kotak Suara Rahasia (ballots)
+            const ballotsCol = collection(db, 'ballots');
+            onSnapshot(ballotsCol, (snapshot) => {
+                const list = [];
+                snapshot.forEach(docSnap => {
+                    list.push({ id: docSnap.id, ...docSnap.data() });
+                });
+                submittedBallots = list;
+                renderWinnersTable();
+            }, (error) => {
+                console.error("Error listening ballots:", error);
+            });
+        }
+
+        function syncSettingsToUI() {
+            const toggleOpen = document.getElementById('toggleVotingOpen');
+            const toggleSelf = document.getElementById('togglePreventSelfVote');
+            const passInput = document.getElementById('adminPasswordInput');
+            const closedBanner = document.getElementById('votingClosedBanner');
+            const loginBtn = document.getElementById('btnStudentLogin');
+
+            if (toggleOpen) toggleOpen.checked = appSettings.isOpen;
+            if (toggleSelf) toggleSelf.checked = appSettings.preventSelfVote;
+            if (passInput && document.activeElement !== passInput) {
+                passInput.value = appSettings.adminPassword;
+            }
+
+            if (!appSettings.isOpen) {
+                closedBanner.classList.remove('hidden');
+                loginBtn.disabled = true;
+                loginBtn.classList.add('opacity-50', 'cursor-not-allowed');
+            } else {
+                closedBanner.classList.add('hidden');
+                loginBtn.disabled = false;
+                loginBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+            }
+
+            // Update teks aturan self-vote di halaman voting siswa
+            const ruleText = document.getElementById('selfVoteRuleText');
+            if (ruleText) {
+                if (appSettings.preventSelfVote) {
+                    ruleText.innerHTML = `Aturan Aktif: Setiap nama hanya boleh dipilih <strong>1 kali</strong> dan kamu <strong>tidak dapat memilih dirimu sendiri</strong>.`;
+                } else {
+                    ruleText.innerHTML = `Aturan Aktif: Setiap nama hanya boleh dipilih untuk <strong>1 kategori</strong> saja (tidak boleh ada nama ganda).`;
+                }
+            }
+
+            if (activeStudent) {
+                renderVotingCategories();
+            }
+        }
+
+        // 5. NAVIGASI HALAMAN
+        window.switchView = function(viewName) {
+            document.getElementById('viewLogin').classList.add('hidden');
+            document.getElementById('viewVoting').classList.add('hidden');
+            document.getElementById('viewSubmitted').classList.add('hidden');
+            document.getElementById('viewAdmin').classList.add('hidden');
+
+            const navStudent = document.getElementById('navStudentBtn');
+            const navAdmin = document.getElementById('navAdminBtn');
+
+            if (viewName === 'admin') {
+                document.getElementById('viewAdmin').classList.remove('hidden');
+                navAdmin.className = "px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-gold-500 text-navy-950 shadow transition flex items-center gap-1.5";
+                navStudent.className = "px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium bg-navy-800 hover:bg-slate-800 text-slate-300 border border-slate-700 transition";
+                renderAdminStudentsTable();
+                renderWinnersTable();
+            } else {
+                navStudent.className = "px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-gold-500 text-navy-950 shadow transition";
+                navAdmin.className = "px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium bg-navy-800 hover:bg-slate-800 text-gold-300 border border-gold-500/30 transition flex items-center gap-1.5";
+
+                if (viewName === 'voting') {
+                    document.getElementById('viewVoting').classList.remove('hidden');
+                } else if (viewName === 'submitted') {
+                    document.getElementById('viewSubmitted').classList.remove('hidden');
+                } else {
+                    document.getElementById('viewLogin').classList.remove('hidden');
+                }
+            }
+            lucide.createIcons();
+        };
+
+        // 6. LOGIKA LOGIN & VOTING SISWA
+        window.handleStudentLogin = async function(e) {
+            e.preventDefault();
+            if (!db) {
+                showToast("Koneksi Cloud belum siap. Periksa internet Anda.", "error");
+                return;
+            }
+            if (!appSettings.isOpen) {
+                showToast("Sesi voting sedang ditutup oleh panitia.", "error");
+                return;
+            }
+            if (studentsList.length === 0) {
+                showToast("Daftar siswa belum diisi oleh panitia.", "error");
+                return;
+            }
+
+            const rawToken = document.getElementById('tokenInput').value.trim().toUpperCase();
+            const found = studentsList.find(s => s.token.toUpperCase() === rawToken);
+
+            if (!found) {
+                showToast("Kode PIN tidak ditemukan. Periksa kembali PIN dari panitia.", "error");
+                return;
+            }
+
+            activeStudent = found;
+            document.getElementById('tokenInput').value = '';
+
+            if (found.submitted) {
+                showSubmittedView();
+                return;
+            }
+
+            // Muat draft tersimpan dari koleksi Firestore drafts/{pin}
+            try {
+                const draftRef = doc(db, 'drafts', found.token.toUpperCase());
+                const draftSnap = await getDoc(draftRef);
+                if (draftSnap.exists() && draftSnap.data().choices) {
+                    currentDraft = { ...draftSnap.data().choices };
+                } else {
+                    currentDraft = {};
+                }
+            } catch (err) {
+                console.error("Error loading draft:", err);
+                currentDraft = draftsMap[found.token.toUpperCase()] ? { ...draftsMap[found.token.toUpperCase()] } : {};
+            }
+            
+            // Bersihkan draft jika ada pilihan self-vote yang melanggar aturan
+            if (appSettings.preventSelfVote) {
+                for (const catId in currentDraft) {
+                    if (currentDraft[catId] === activeStudent.id) {
+                        delete currentDraft[catId];
+                    }
+                }
+            }
+
+            document.getElementById('voterTokenBadge').textContent = `PIN: ${found.token}`;
+            document.getElementById('voterNameDisplay').textContent = found.name;
+
+            renderVotingCategories();
+            updateVotingProgress();
+            switchView('voting');
+            showToast(`Selamat datang, ${found.name}!`, "success");
+        };
+
+        window.logoutStudent = function() {
+            activeStudent = null;
+            currentDraft = {};
+            switchView('login');
+        };
+
+        function showSubmittedView() {
+            if (!activeStudent) return;
+            document.getElementById('submittedVoterName').textContent = activeStudent.name;
+            document.getElementById('submittedTokenCode').textContent = activeStudent.token;
+            switchView('submitted');
+        }
+
+        // Render 56 Kategori dengan pencegahan nama ganda otomatis
+        function renderVotingCategories() {
+            const container = document.getElementById('categoriesContainer');
+            const searchQuery = document.getElementById('categorySearchInput').value.toLowerCase().trim();
+            const groupFilter = document.getElementById('groupFilterSelect').value;
+
+            // Kumpulkan ID siswa yang sudah dipilih di kategori mana pun
+            const selectedStudentIds = new Set(Object.values(currentDraft).filter(Boolean));
+
+            // Kelompokkan kategori berdasarkan grup (1 - 5)
+            const groups = [
+                { id: 1, title: "1. Kategori Akademik & Kecerdasan", icon: "graduation-cap", color: "text-blue-600 bg-blue-50 border-blue-200" },
+                { id: 2, title: "2. Kategori Sikap, Karakter & Kepribadian", icon: "heart-handshake", color: "text-emerald-600 bg-emerald-50 border-emerald-200" },
+                { id: 3, title: "3. Kategori Sosial, Kepemimpinan & Kerja Sama", icon: "users", color: "text-amber-600 bg-amber-50 border-amber-200" },
+                { id: 4, title: "4. Kategori Kebersihan, Kerapian & Gaya", icon: "sparkles", color: "text-purple-600 bg-purple-50 border-purple-200" },
+                { id: 5, title: "5. Kategori Bakat, Hobi & Hiburan / Fun Awards", icon: "trophy", color: "text-rose-600 bg-rose-50 border-rose-200" }
+            ];
+
+            let html = '';
+
+            groups.forEach(grp => {
+                if (groupFilter !== 'all' && groupFilter !== 'unfilled' && String(grp.id) !== groupFilter) {
+                    return;
+                }
+
+                const grpCats = CATEGORIES_DATA.filter(c => {
+                    if (c.group !== grp.id) return false;
+                    if (groupFilter === 'unfilled' && currentDraft[c.id]) return false;
+                    if (searchQuery && !c.title.toLowerCase().includes(searchQuery) && !c.desc.toLowerCase().includes(searchQuery)) {
+                        return false;
+                    }
+                    return true;
+                });
+
+                if (grpCats.length === 0) return;
+
+                html += `
+                <div class="space-y-3">
+                    <div class="flex items-center gap-2.5 px-4 py-2.5 rounded-2xl border ${grp.color} font-bold text-sm sm:text-base">
+                        <i data-lucide="${grp.icon}" class="w-5 h-5 shrink-0"></i>
+                        <span>${grp.title}</span>
+                        <span class="ml-auto text-xs font-semibold opacity-80">${grpCats.length} Kategori</span>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                `;
+
+                grpCats.forEach((cat, idx) => {
+                    const globalNumber = CATEGORIES_DATA.findIndex(item => item.id === cat.id) + 1;
+                    const chosenStudentId = currentDraft[cat.id] || "";
+                    const isFilled = Boolean(chosenStudentId);
+
+                    // Bangun opsi dropdown siswa yang tersedia
+                    let optionsHtml = `<option value="">-- Pilih 1 Siswa --</option>`;
+                    studentsList.forEach(stu => {
+                        // Cek aturan tidak boleh pilih diri sendiri
+                        if (appSettings.preventSelfVote && activeStudent && stu.id === activeStudent.id) {
+                            return;
+                        }
+                        // Cek apakah siswa sudah dipilih di kategori LAIN
+                        const isUsedElsewhere = selectedStudentIds.has(stu.id) && chosenStudentId !== stu.id;
+                        if (isUsedElsewhere) {
+                            // Sembunyikan/nonaktifkan agar tidak ada nama ganda!
+                            optionsHtml += `<option value="${stu.id}" disabled class="text-slate-400 bg-slate-100">${stu.name} (Sudah dipilih di kategori lain)</option>`;
+                        } else {
+                            const selectedAttr = chosenStudentId === stu.id ? 'selected' : '';
+                            optionsHtml += `<option value="${stu.id}" ${selectedAttr}>${stu.name}</option>`;
+                        }
+                    });
+
+                    html += `
+                    <div class="bg-white rounded-2xl p-4 border ${isFilled ? 'border-emerald-300 bg-emerald-50/20' : 'border-slate-200'} shadow-sm transition hover:shadow-md flex flex-col justify-between gap-3">
+                        <div>
+                            <div class="flex items-start justify-between gap-2">
+                                <span class="inline-block px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[11px] font-bold">#${globalNumber}</span>
+                                ${isFilled 
+                                    ? `<span class="text-emerald-600 text-xs font-bold flex items-center gap-1"><i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> Terpilih</span>` 
+                                    : `<span class="text-slate-400 text-xs">Belum dipilih</span>`
+                                }
+                            </div>
+                            <h3 class="font-bold text-slate-900 text-sm sm:text-base mt-1.5">${cat.title}</h3>
+                            <p class="text-xs text-slate-500 mt-0.5 leading-relaxed">${cat.desc}</p>
+                        </div>
+
+                        <div class="pt-1">
+                            <select onchange="handleSelectCandidate('${cat.id}', this.value)"
+                                class="w-full px-3.5 py-2.5 rounded-xl border ${isFilled ? 'border-emerald-400 bg-white font-semibold text-navy-900' : 'border-slate-300 bg-slate-50 text-slate-700'} text-sm outline-none focus:border-gold-500 focus:ring-2 focus:ring-gold-500/20 transition cursor-pointer">
+                                ${optionsHtml}
+                            </select>
+                        </div>
+                    </div>
+                    `;
+                });
+
+                html += `</div></div>`;
+            });
+
+            if (!html) {
+                html = `
+                <div class="bg-white rounded-2xl p-10 text-center border border-slate-200">
+                    <i data-lucide="search-x" class="w-10 h-10 text-slate-300 mx-auto mb-2"></i>
+                    <p class="text-slate-600 font-medium text-sm">Tidak ada kategori yang sesuai dengan pencarian/filter.</p>
+                </div>`;
+            }
+
+            container.innerHTML = html;
+            lucide.createIcons();
+        }
+
+        window.filterCategories = function() {
+            renderVotingCategories();
+        };
+
+        window.handleSelectCandidate = function(catId, studentId) {
+            if (!studentId) {
+                delete currentDraft[catId];
+            } else {
+                // Validasi ganda untuk memastikan tidak ada duplikat
+                const alreadyUsed = Object.entries(currentDraft).find(([k, v]) => k !== catId && v === studentId);
+                if (alreadyUsed) {
+                    showToast("Nama siswa tersebut sudah dipilih di kategori lain!", "error");
+                    renderVotingCategories();
+                    return;
+                }
+                currentDraft[catId] = studentId;
+            }
+
+            updateVotingProgress();
+            renderVotingCategories();
+            triggerAutoSaveDraft();
+        };
+
+        function updateVotingProgress() {
+            const filledCount = Object.keys(currentDraft).length;
+            const total = CATEGORIES_DATA.length;
+            const pct = Math.round((filledCount / total) * 100);
+
+            document.getElementById('progressCount').textContent = filledCount;
+            document.getElementById('progressBarFill').style.width = `${pct}%`;
+
+            const submitBtn = document.getElementById('btnSubmitFinalVote');
+            const hintText = document.getElementById('submitHintText');
+
+            if (filledCount === total) {
+                submitBtn.disabled = false;
+                hintText.innerHTML = `<span class="text-emerald-700 font-bold">Semua 56 kategori sudah terisi!</span> Klik kirim untuk mengunci suara rahasiamu.`;
+            } else {
+                submitBtn.disabled = false; // Tetap bisa diklik untuk memberi pesan kategori mana yang kurang
+                const sisa = total - filledCount;
+                hintText.innerHTML = `Kurang <strong>${sisa} kategori</strong> lagi. Semua kategori wajib diisi dengan nama berbeda.`;
+        // Auto-save draft ke Firebase Firestore (drafts/{pin})
+        function triggerAutoSaveDraft() {
+            if (!db || !activeStudent) return;
+            const indicator = document.getElementById('draftSaveIndicator');
+            indicator.innerHTML = `<i data-lucide="loader-2" class="w-3.5 h-3.5 animate-spin text-amber-500"></i> Menyimpan...`;
+            lucide.createIcons();
+
+            clearTimeout(saveDraftTimeout);
+            saveDraftTimeout = setTimeout(async () => {
+                try {
+                    const draftRef = doc(db, 'drafts', activeStudent.token.toUpperCase());
+                    await setDoc(draftRef, {
+                        choices: currentDraft,
+                        updatedAt: new Date().toISOString()
+                    });
+                    indicator.innerHTML = `<i data-lucide="cloud-check" class="w-3.5 h-3.5 text-emerald-600"></i> Tersimpan otomatis`;
+                    lucide.createIcons();
+                } catch (err) {
+                    console.error("Auto-save error:", err);
+                    indicator.innerHTML = `<i data-lucide="cloud-off" class="w-3.5 h-3.5 text-rose-500"></i> Gagal simpan`;
+                    lucide.createIcons();
+                }
+            }, 500);
+        }
+
+        // Kirim Suara Final (Anonim & Mengunci PIN)
+        window.confirmSubmitVote = function() {
+            const filledCount = Object.keys(currentDraft).length;
+            if (filledCount < CATEGORIES_DATA.length) {
+                const missing = CATEGORIES_DATA.find(c => !currentDraft[c.id]);
+                showToast(`Masih ada ${CATEGORIES_DATA.length - filledCount} kategori belum diisi (Contoh: ${missing.title}).`, "error");
+                document.getElementById('groupFilterSelect').value = 'unfilled';
+                renderVotingCategories();
+                return;
+            }
+
+            // Pastikan 56 pilihan unik
+            const uniqueStudents = new Set(Object.values(currentDraft));
+            if (uniqueStudents.size !== CATEGORIES_DATA.length) {
+                showToast("Terdeteksi nama ganda. Pastikan 56 kategori diisi 56 nama berbeda.", "error");
+                return;
+            }
+
+            showCustomConfirm(
+                "Kirim Suara Final?",
+                "Setelah dikirim, pilihanmu akan masuk ke kotak suara rahasia dan kode PIN kamu otomatis terkunci (tidak dapat diubah lagi). Lanjutkan?",
+                async () => {
+                    await submitFinalBallotToCloud();
+                }
+            );
+        };
+
+        async function submitFinalBallotToCloud() {
+            if (!db || !activeStudent) return;
+            try {
+                // 1. Simpan surat suara ke koleksi 'ballots' TANPA menyimpan nama/ID/PIN pemilih (100% Rahasia)
+                const anonymousBallotId = `ballot_${crypto.randomUUID()}`;
+                const ballotRef = doc(db, 'ballots', anonymousBallotId);
+                await setDoc(ballotRef, {
+                    choices: currentDraft,
+                    submittedAt: new Date().toISOString()
+                });
+
+                // 2. Tandai status siswa sudah voting (submitted: true)
+                const stuRef = doc(db, 'students', activeStudent.id);
+                await updateDoc(stuRef, {
+                    submitted: true,
+                    submittedAt: new Date().toISOString()
+                });
+
+                // 3. Hapus dokumen draft siswa demi menjaga kerahasiaan mutlak
+                const draftRef = doc(db, 'drafts', activeStudent.token.toUpperCase());
+                await deleteDoc(draftRef);
+
+                showToast("Suara rahasia berhasil dikirim!", "success");
+                showSubmittedView();
+            } catch (err) {
+                console.error("Submit ballot error:", err);
+                showToast("Terjadi kesalahan saat mengirim suara. Coba lagi.", "error");
+            }
+        }
+
+        // 7. LOGIKA DASHBOARD PANITIA / ADMIN
+        window.openAdminAuth = function() {
+            if (isAdminAuthenticated) {
+                switchView('admin');
+                return;
+            }
+            document.getElementById('adminAuthModal').classList.remove('hidden');
+            document.getElementById('adminAuthModal').classList.add('flex');
+            document.getElementById('adminLoginPassInput').value = '';
+            document.getElementById('adminLoginPassInput').focus();
+        };
+
+        window.closeAdminAuth = function() {
+            document.getElementById('adminAuthModal').classList.add('hidden');
+            document.getElementById('adminAuthModal').classList.remove('flex');
+        };
+
+        window.handleAdminLogin = function(e) {
+            e.preventDefault();
+            const pass = document.getElementById('adminLoginPassInput').value;
+            if (pass === appSettings.adminPassword) {
+                isAdminAuthenticated = true;
+                closeAdminAuth();
+                switchView('admin');
+                showToast("Berhasil masuk sebagai Panitia.", "success");
+            } else {
+                showToast("Password panitia salah!", "error");
+            }
+        };
+
+        window.switchAdminTab = function(tabName) {
+            document.getElementById('adminTabWinners').classList.add('hidden');
+            document.getElementById('adminTabStudents').classList.add('hidden');
+            document.getElementById('adminTabSettings').classList.add('hidden');
+
+            document.querySelectorAll('.admin-tab-btn').forEach(btn => {
+                btn.className = "admin-tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold bg-white text-slate-600 hover:bg-slate-100 border border-slate-200 flex items-center gap-2 shrink-0";
+            });
+
+            if (tabName === 'students') {
+                document.getElementById('adminTabStudents').classList.remove('hidden');
+                document.getElementById('tabBtnStudents').className = "admin-tab-btn px-4 py-2.5 rounded-xl text-sm font-bold bg-navy-900 text-gold-300 shadow flex items-center gap-2 shrink-0";
+                if (studentsList.length > 0 && !document.getElementById('bulkStudentsTextarea').value.trim()) {
+                    document.getElementById('bulkStudentsTextarea').value = studentsList.map(s => s.name).join('\n');
+                }
+            } else if (tabName === 'winners') {
+                document.getElementById('adminTabWinners').classList.remove('hidden');
+                document.getElementById('tabBtnWinners').className = "admin-tab-btn px-4 py-2.5 rounded-xl text-sm font-bold bg-navy-900 text-gold-300 shadow flex items-center gap-2 shrink-0";
+            } else if (tabName === 'settings') {
+                document.getElementById('adminTabSettings').classList.remove('hidden');
+                document.getElementById('tabBtnSettings').className = "admin-tab-btn px-4 py-2.5 rounded-xl text-sm font-bold bg-navy-900 text-gold-300 shadow flex items-center gap-2 shrink-0";
+            }
+            lucide.createIcons();
+        };
+
+        function updateAdminStats() {
+            const total = studentsList.length;
+            const voted = studentsList.filter(s => s.submitted).length;
+            const pending = total - voted;
+
+            document.getElementById('statTotalStudents').textContent = total;
+            document.getElementById('statVotedCount').textContent = voted;
+            document.getElementById('statPendingCount').textContent = pending;
+        }
+
+        // Generate contoh 56 nama siswa jika panitia ingin uji coba cepat
+        window.fillSample56Students = function() {
+            const firstNames = ["Ahmad", "Aisyah", "Budi", "Citra", "Dimas", "Eka", "Fajar", "Gita", "Hendra", "Indah", "Joko", "Kartika", "Lukman", "Maya"];
+            const lastNames = ["Pratama", "Putri", "Santoso", "Lestari", "Saputra", "Wijaya", "Kusuma", "Nugroho"];
+            const names = [];
+            for (let i = 0; i < 56; i++) {
+                const fn = firstNames[i % firstNames.length];
+                const ln = lastNames[Math.floor(i / 7) % lastNames.length];
+                names.push(`${fn} ${ln} ${i + 1}`);
+            }
+            document.getElementById('bulkStudentsTextarea').value = names.join('\n');
+            showToast("56 nama contoh diisi. Klik 'Simpan & Generate PIN Token'.", "info");
+        };
+
+        // Import 56 Siswa & Generate PIN Token Unik
+        window.handleBulkImportStudents = function() {
+            const rawText = document.getElementById('bulkStudentsTextarea').value;
+            const lines = rawText.split('\n')
+                .map(line => line.replace(/^\d+[\.\)\-\s]+/, '').trim()) // Hapus nomor urut di depan jika ada
+                .filter(line => line.length > 0);
+
+            if (lines.length === 0) {
+                showToast("Masukkan minimal 1 nama siswa.", "error");
+                return;
+            }
+            if (lines.length > 56) {
+                showToast(`Jumlah siswa terdeteksi ${lines.length}. Maksimal adalah 56 siswa.`, "error");
+                return;
+            }
+
+            showCustomConfirm(
+                `Simpan ${lines.length} Siswa & Generate PIN?`,
+                "Sistem akan membuat daftar siswa beserta kode PIN unik baru. (Data voting sebelumnya akan di-reset agar sinkron).",
+                async () => {
+                    await executeBulkImport(lines);
+                }
+            );
+        };
+
+        async function executeBulkImport(names) {
+            if (!db) return;
+            try {
+                // Hapus data siswa lama, drafts lama, dan ballots lama
+                for (const oldStu of studentsList) {
+                    await deleteDoc(doc(db, 'students', oldStu.id));
+                    await deleteDoc(doc(db, 'drafts', oldStu.token.toUpperCase())).catch(() => {});
+                }
+                for (const oldBal of submittedBallots) {
+                    await deleteDoc(doc(db, 'ballots', oldBal.id));
+                }
+
+                // Generate PIN unik tanpa duplikat
+                const usedTokens = new Set();
+                for (let i = 0; i < names.length; i++) {
+                    let pin = '';
+                    do {
+                        const randNum = Math.floor(1000 + Math.random() * 9000);
+                        pin = `K6-${randNum}`;
+                    } while (usedTokens.has(pin));
+                    usedTokens.add(pin);
+
+                    const stuId = `stu_${String(i + 1).padStart(2, '0')}`;
+                    await setDoc(doc(db, 'students', stuId), {
+                        order: i + 1,
+                        name: names[i],
+                        token: pin,
+                        submitted: false
+                    });
+                }
+
+                showToast(`Berhasil menyimpan ${names.length} siswa & membuat PIN!`, "success");
+            } catch (err) {
+                console.error("Bulk import error:", err);
+                showToast("Gagal menyimpan daftar siswa.", "error");
+            }
+        }
+
+        window.renderAdminStudentsTable = function() {
+            const tbody = document.getElementById('adminStudentsTableBody');
+            if (!tbody) return;
+            const query = (document.getElementById('adminStudentSearch')?.value || '').toLowerCase().trim();
+
+            const filtered = studentsList.filter(s => 
+                s.name.toLowerCase().includes(query) || s.token.toLowerCase().includes(query)
+            );
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-slate-400 text-sm">Belum ada data siswa. Silakan tempel daftar 56 siswa di kotak input di atas.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map((stu, idx) => {
+                const draftObj = draftsMap[stu.token.toUpperCase()] || {};
+                const draftCount = Object.keys(draftObj).length;
+                let statusBadge = '';
+
+                if (stu.submitted) {
+                    statusBadge = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 text-xs font-bold"><i data-lucide="check-circle-2" class="w-3 h-3"></i> Sudah Final</span>`;
+                } else if (draftCount > 0) {
+                    statusBadge = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-blue-100 text-blue-700 text-xs font-semibold"><i data-lucide="edit-3" class="w-3 h-3"></i> Mengisi Draft (${draftCount}/56)</span>`;
+                } else {
+                    statusBadge = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-100 text-amber-700 text-xs font-semibold"><i data-lucide="clock" class="w-3 h-3"></i> Belum Mulai</span>`;
+                }
+
+                return `
+                <tr class="hover:bg-slate-50 transition">
+                    <td class="py-3 px-4 text-center text-slate-500 font-medium">${stu.order || idx + 1}</td>
+                    <td class="py-3 px-4 font-semibold text-slate-900">${stu.name}</td>
+                    <td class="py-3 px-4">
+                        <span class="px-2.5 py-1 rounded-lg bg-navy-900 text-gold-300 font-mono text-xs font-bold tracking-wider">${stu.token}</span>
+                    </td>
+                    <td class="py-3 px-4">${statusBadge}</td>
+                    <td class="py-3 px-4 text-right">
+                        <button onclick="copySingleToken('${stu.name.replace(/'/g, "\\'")}', '${stu.token}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-semibold transition">
+                            <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> Salin Pesan WA
+                        </button>
+                    </td>
+                </tr>
+                `;
+            }).join('');
+            lucide.createIcons();
+        };
+
+        window.copySingleToken = function(name, token) {
+            const pageUrl = window.location.href.split('#')[0];
+            const waText = `Halo *${name}*! 🎓✨\n\nYuk ikut memilih teman-temanmu untuk *Malam Apresiasi Siswa Kelas 6*.\n\n🔗 Link Voting: ${pageUrl}\n🔑 Kode PIN Rahasiamu: *${token}*\n\n_Catatan: Pilihanmu 100% rahasia dan setiap teman hanya boleh dipilih 1 kali._`;
+            copyToClipboard(waText);
+            showToast(`Pesan WhatsApp & PIN untuk ${name} disalin!`, "success");
+        };
+
+        window.copyAllTokens = function() {
+            if (studentsList.length === 0) return;
+            const text = studentsList.map((s, i) => `${i + 1}. ${s.name} -> PIN: ${s.token}`).join('\n');
+            copyToClipboard(text);
+            showToast("Seluruh daftar nama & PIN berhasil disalin!", "success");
+        };
+
+        window.exportTokensCSV = function() {
+            if (studentsList.length === 0) return;
+            let csv = "No,Nama Siswa,Kode PIN,Status Voting\n";
+            studentsList.forEach((s, i) => {
+                csv += `${i + 1},"${s.name}",${s.token},${s.submitted ? 'Sudah Final' : 'Belum'}\n`;
+            });
+            downloadCSV(csv, "Daftar_PIN_Siswa_Kelas_6.csv");
+        };
+
+        // Fungsi Cetak Kupon PIN Siswa (untuk dibagikan di kelas)
+        window.printPinCoupons = function() {
+            if (studentsList.length === 0) {
+                showToast("Belum ada data siswa untuk dicetak.", "error");
+                return;
+            }
+            const couponsContainer = document.getElementById('printCouponsArea');
+            const printArea = document.getElementById('printArea');
+            const pageUrl = window.location.href.split('#')[0];
+
+            // Pindahkan sementara id printArea agar media print mencetak kupon
+            printArea.id = 'printAreaInactive';
+            couponsContainer.id = 'printArea';
+            couponsContainer.classList.remove('hidden');
+
+            couponsContainer.innerHTML = `
+                <div class="mb-4 pb-2 border-b border-slate-300">
+                    <h2 class="font-bold text-lg">Kupon PIN Rahasia Siswa - Malam Apresiasi Kelas 6</h2>
+                    <p class="text-xs text-slate-600">Gunting dan bagikan kepada masing-masing siswa. Link: ${pageUrl}</p>
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                    ${studentsList.map(s => `
+                        <div class="border-2 border-dashed border-slate-400 rounded-xl p-3 text-center">
+                            <div class="text-[10px] uppercase tracking-wider text-slate-500 font-bold">Malam Apresiasi Kelas 6</div>
+                            <div class="font-bold text-sm text-slate-900 mt-1 truncate">${s.name}</div>
+                            <div class="my-1.5 py-1 px-2 bg-slate-100 rounded font-mono font-bold text-base tracking-widest border border-slate-300">${s.token}</div>
+                            <div class="text-[10px] text-slate-500">Jaga kerahasiaan PIN ini</div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+
+            window.print();
+
+            // Kembalikan state DOM setelah dialog print ditutup
+            setTimeout(() => {
+                couponsContainer.classList.add('hidden');
+                couponsContainer.id = 'printCouponsArea';
+                printArea.id = 'printArea';
+            }, 500);
+        };
+
+        window.printWinnersAnnouncement = function() {
+            window.print();
+        };
+
+        window.copySingleToken = function(name, token) {
+            copyToClipboard(`Halo ${name}, ini PIN rahasia kamu untuk voting Malam Apresiasi Kelas 6: ${token}`);
+            showToast(`PIN untuk ${name} disalin!`, "success");
+        };
+
+        window.copyAllTokens = function() {
+            if (studentsList.length === 0) return;
+            const text = studentsList.map((s, i) => `${i + 1}. ${s.name} -> PIN: ${s.token}`).join('\n');
+            copyToClipboard(text);
+            showToast("Seluruh daftar nama & PIN berhasil disalin!", "success");
+        };
+
+        window.exportTokensCSV = function() {
+            if (studentsList.length === 0) return;
+            let csv = "No,Nama Siswa,Kode PIN,Status Voting\n";
+            studentsList.forEach((s, i) => {
+                csv += `${i + 1},"${s.name}",${s.token},${s.hasVoted ? 'Sudah' : 'Belum'}\n`;
+            });
+            downloadCSV(csv, "Daftar_PIN_Siswa_Kelas_6.csv");
+        };
+
+        // 8. ALGORITMA PENENTU PEMENANG UNIK (1 SISWA = 1 KATEGORI)
+        // Menggunakan Hungarian Algorithm (Maximum Weight Bipartite Matching)
+        function solveMaximumWeightMatching(weightMatrix) {
+            const n = weightMatrix.length; // Jumlah baris (siswa)
+            const m = weightMatrix[0].length; // Jumlah kolom (kategori = 56)
+            const size = Math.max(n, m);
+
+            // Cari nilai maksimum untuk mengubah masalah Maximum menjadi Minimum Cost
+            let maxVal = 0;
+            for (let i = 0; i < n; i++) {
+                for (let j = 0; j < m; j++) {
+                    if (weightMatrix[i][j] > maxVal) maxVal = weightMatrix[i][j];
+                }
+            }
+
+            // Buat matriks cost ukuran size x size
+            const cost = Array.from({ length: size }, (_, i) =>
+                Array.from({ length: size }, (_, j) => {
+                    if (i < n && j < m) {
+                        return maxVal - weightMatrix[i][j];
+                    }
+                    return maxVal; // Dummy padding
+                })
+            );
+
+            // Implementasi Hungarian Algorithm O(size^3)
+            const u = new Array(size + 1).fill(0);
+            const v = new Array(size + 1).fill(0);
+            const p = new Array(size + 1).fill(0);
+            const way = new Array(size + 1).fill(0);
+
+            for (let i = 1; i <= size; i++) {
+                p[0] = i;
+                let j0 = 0;
+                const minv = new Array(size + 1).fill(Infinity);
+                const used = new Array(size + 1).fill(false);
+
+                do {
+                    used[j0] = true;
+                    const i0 = p[j0];
+                    let delta = Infinity;
+                    let j1 = 0;
+
+                    for (let j = 1; j <= size; j++) {
+                        if (!used[j]) {
+                            const cur = cost[i0 - 1][j - 1] - u[i0] - v[j];
+                            if (cur < minv[j]) {
+                                minv[j] = cur;
+                                way[j] = j0;
+                            }
+                            if (minv[j] < delta) {
+                                delta = minv[j];
+                                j1 = j;
+                            }
+                        }
+                    }
+
+                    for (let j = 0; j <= size; j++) {
+                        if (used[j]) {
+                            u[p[j]] += delta;
+                            v[j] -= delta;
+                        } else {
+                            minv[j] -= delta;
+                        }
+                    }
+                    j0 = j1;
+                } while (p[j0] !== 0);
+
+                do {
+                    const j1 = way[j0];
+                    p[j0] = p[j1];
+                    j0 = j1;
+                } while (j0 !== 0);
+            }
+
+            // Hasil mapping: categoryIndex -> studentIndex
+            const catToStudent = new Array(m).fill(-1);
+            for (let j = 1; j <= m; j++) {
+                const assignedStudent = p[j] - 1;
+                if (assignedStudent >= 0 && assignedStudent < n) {
+                    catToStudent[j - 1] = assignedStudent;
+                }
+            }
+            return catToStudent;
+        }
+
+        function computeUniqueWinners() {
+            const numStudents = studentsList.length;
+            const numCats = CATEGORIES_DATA.length;
+
+            if (numStudents === 0) return [];
+
+            // Matriks perolehan suara: voteMatrix[studentIdx][catIdx]
+            const voteMatrix = Array.from({ length: numStudents }, () => new Array(numCats).fill(0));
+            const studentIndexMap = new Map();
+            studentsList.forEach((s, idx) => studentIndexMap.set(s.id, idx));
+
+            const catIndexMap = new Map();
+            CATEGORIES_DATA.forEach((c, idx) => catIndexMap.set(c.id, idx));
+
+            // Hitung seluruh suara masuk dari kotak suara rahasia
+            submittedBallots.forEach(ballot => {
+                if (!ballot.choices) return;
+                for (const [catId, stuId] of Object.entries(ballot.choices)) {
+                    const sIdx = studentIndexMap.get(stuId);
+                    const cIdx = catIndexMap.get(catId);
+                    if (sIdx !== undefined && cIdx !== undefined) {
+                        voteMatrix[sIdx][cIdx] += 1;
+                    }
+                }
+            });
+
+            // Jalankan algoritma pencocokan optimal (1 siswa = 1 kategori unik)
+            const assignment = solveMaximumWeightMatching(voteMatrix);
+
+            return CATEGORIES_DATA.map((cat, cIdx) => {
+                const sIdx = assignment[cIdx];
+                if (sIdx !== -1 && studentsList[sIdx]) {
+                    return {
+                        no: cIdx + 1,
+                        category: cat.title,
+                        group: cat.groupName,
+                        winnerName: studentsList[sIdx].name,
+                        votes: voteMatrix[sIdx][cIdx]
+                    };
+                }
+                return {
+                    no: cIdx + 1,
+                    category: cat.title,
+                    group: cat.groupName,
+                    winnerName: "(Belum ada siswa)",
+                    votes: 0
+                };
+            });
+        }
+
+        function renderWinnersTable() {
+            const tbody = document.getElementById('winnersTableBody');
+            const subtitle = document.getElementById('winnerSummarySubtitle');
+            if (!tbody) return;
+
+            if (studentsList.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="py-10 text-center text-slate-400 text-sm">Belum ada data siswa. Tambahkan 56 siswa di menu Pengaturan terlebih dahulu.</td></tr>`;
+                subtitle.textContent = "Menunggu daftar siswa diinput oleh panitia.";
+                return;
+            }
+
+            const results = computeUniqueWinners();
+            subtitle.textContent = `Dihitung otomatis dari ${submittedBallots.length} surat suara masuk (${studentsList.length} siswa unik, 0 nama ganda).`;
+
+            tbody.innerHTML = results.map(row => `
+                <tr class="hover:bg-amber-50/40 transition">
+                    <td class="py-3 px-4 text-center font-bold text-slate-500">${row.no}</td>
+                    <td class="py-3 px-4 font-bold text-slate-900">${row.category}</td>
+                    <td class="py-3 px-4 text-xs text-slate-500">${row.group}</td>
+                    <td class="py-3 px-4">
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-navy-900 text-gold-300 font-bold text-xs sm:text-sm">
+                            <i data-lucide="award" class="w-3.5 h-3.5 text-gold-400"></i>
+                            ${row.winnerName}
+                        </span>
+                    </td>
+                    <td class="py-3 px-4 text-center font-bold text-emerald-700">${row.votes} suara</td>
+                </tr>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        window.exportWinnersCSV = function() {
+            const results = computeUniqueWinners();
+            if (results.length === 0) return;
+            let csv = "No,Kategori Apresiasi,Grup Kategori,Siswa Pemenang,Perolehan Suara\n";
+            results.forEach(r => {
+                csv += `${r.no},"${r.category}","${r.group}","${r.winnerName}",${r.votes}\n`;
+            });
+            downloadCSV(csv, "Hasil_Pemenang_Malam_Apresiasi_Kelas_6.csv");
+        };
+
+        // 9. PENGATURAN ADMIN & RESET
+        window.updateAdminSettings = async function() {
+            if (!db) return;
+            const isOpen = document.getElementById('toggleVotingOpen').checked;
+            const preventSelfVote = document.getElementById('togglePreventSelfVote').checked;
+
+            try {
+                const settingsRef = doc(db, 'settings', 'config');
+                await setDoc(settingsRef, { isOpen, preventSelfVote }, { merge: true });
+                showToast("Pengaturan voting diperbarui.", "success");
+            } catch (err) {
+                console.error(err);
+                showToast("Gagal memperbarui pengaturan.", "error");
+            }
+        };
+
+        window.updateAdminPassword = async function() {
+            const newPass = document.getElementById('adminPasswordInput').value.trim();
+            if (newPass.length < 4) {
+                showToast("Password minimal 4 karakter.", "error");
+                return;
+            }
+            try {
+                const settingsRef = doc(db, 'settings', 'config');
+                await setDoc(settingsRef, { adminPassword: newPass }, { merge: true });
+                showToast("Password panitia berhasil diubah!", "success");
+            } catch (err) {
+                console.error(err);
+                showToast("Gagal mengubah password.", "error");
+            }
+        };
+
+        window.confirmResetVotesOnly = function() {
+            showCustomConfirm(
+                "Reset Seluruh Suara Masuk?",
+                "Semua hasil pilihan siswa dan draft akan dihapus, dan status PIN seluruh siswa kembali menjadi 'Belum Mulai'. Daftar nama dan PIN siswa tetap dipertahankan.",
+                async () => {
+                    if (!db) return;
+                    try {
+                        for (const bal of submittedBallots) {
+                            await deleteDoc(doc(db, 'ballots', bal.id));
+                        }
+                        for (const stu of studentsList) {
+                            await updateDoc(doc(db, 'students', stu.id), {
+                                submitted: false
+                            });
+                            await deleteDoc(doc(db, 'drafts', stu.token.toUpperCase())).catch(() => {});
+                        }
+                        showToast("Seluruh suara & draft berhasil di-reset.", "success");
+                    } catch (err) {
+                        console.error(err);
+                        showToast("Gagal mereset suara.", "error");
+                    }
+                }
+            );
+        };
+
+        // 10. UTILITAS UI (TOAST, MODAL, CLIPBOARD, CSV)
+        function showToast(message, type = "info") {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            
+            const styles = {
+                success: "bg-emerald-900 text-white border-emerald-700",
+                error: "bg-rose-900 text-white border-rose-700",
+                info: "bg-navy-900 text-gold-300 border-gold-500/40"
+            };
+            const icons = {
+                success: "check-circle",
+                error: "alert-circle",
+                info: "info"
+            };
+
+            toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-2xl shadow-xl border text-xs sm:text-sm font-medium transform transition-all duration-300 translate-y-2 opacity-0 ${styles[type] || styles.info}`;
+            toast.innerHTML = `
+                <i data-lucide="${icons[type] || 'info'}" class="w-4 h-4 shrink-0"></i>
+                <span>${message}</span>
+            `;
+            container.appendChild(toast);
+            lucide.createIcons();
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        function showCustomConfirm(title, message, onConfirm) {
+            const modal = document.getElementById('customModal');
+            document.getElementById('modalTitle').textContent = title;
+            document.getElementById('modalMessage').textContent = message;
+
+            const cancelBtn = document.getElementById('modalCancelBtn');
+            const confirmBtn = document.getElementById('modalConfirmBtn');
+
+            const close = () => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            };
+
+            cancelBtn.onclick = close;
+            confirmBtn.onclick = async () => {
+                close();
+                await onConfirm();
+            };
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function copyToClipboard(text) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+            } catch (err) {
+                console.error('Gagal menyalin teks:', err);
+            }
+            document.body.removeChild(textarea);
+        }
+
+        function downloadCSV(csvContent, filename) {
+            const blob = new Blob(["\uFEFF" + csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.setAttribute("href", url);
+            link.setAttribute("download", filename);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        // Jalankan saat halaman selesai dimuat
+        window.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            initFirebase();
+        });
+    </script>
+</body>
+</html>
